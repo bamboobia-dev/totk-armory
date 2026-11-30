@@ -12,6 +12,10 @@ export interface CompendiumEntry {
   common_locations: string[] | null
   drops?: string[] | null
   image?: string
+  /** Materials only. */
+  fuse_attack_power?: number
+  cooking_effect?: string | null
+  hearts_recovered?: number
   properties?: {
     attack?: number
     defense?: number
@@ -60,7 +64,42 @@ export function fetchEntry(name: string, fetchImpl: typeof fetch = fetch): Promi
   return p
 }
 
+export interface CompendiumMonster {
+  id: number
+  name: string
+  common_locations: string[] | null
+  drops: string[] | null
+}
+
+let monstersPromise: Promise<CompendiumMonster[]> | null = null
+
+/** Every TotK monster with its drops (one request, cached for the session). */
+export function fetchMonsters(fetchImpl: typeof fetch = fetch): Promise<CompendiumMonster[]> {
+  if (!monstersPromise) {
+    monstersPromise = fetchImpl(`${COMPENDIUM_BASE}/compendium/category/monsters?game=totk`)
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`Compendium API ${res.status}`)
+        const body = (await res.json()) as { data?: CompendiumMonster[] }
+        return Array.isArray(body.data) ? body.data : []
+      })
+      .catch((err) => {
+        monstersPromise = null
+        throw err
+      })
+  }
+  return monstersPromise
+}
+
+/** Monsters whose drop list contains this material (names compared case-insensitively). */
+export function droppedBy(material: string, monsters: CompendiumMonster[]): CompendiumMonster[] {
+  const m = material.trim().toLowerCase()
+  return monsters
+    .filter((x) => x.drops?.some((d) => d.toLowerCase() === m))
+    .sort((a, b) => a.name.localeCompare(b.name))
+}
+
 /** For tests. */
 export function clearCompendiumCache(): void {
   cache.clear()
+  monstersPromise = null
 }

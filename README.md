@@ -3,11 +3,12 @@
 Tra cứu sát thương, độ bền và máy tính Fuse cho *The Legend of Zelda: Tears of the Kingdom*.
 Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese and English.
 
-- **Tra cứu** (`#/vi`): 80 vũ khí cận chiến, 30 cung, 33 khiên. Tìm trên mọi loại, lọc theo đặc tính, sắp xếp theo cột, xem dạng danh sách hoặc lưới. Bộ lọc nằm trên URL (`#/vi?cat=two&q=royal&f=zora`).
-- **Tính Fuse** (`#/vi/forge?w=royal-claymore&m=molduga-jaw`): 89 nguyên liệu, có ô tìm kèm ảnh; tính Strong Fusion (Gerudo), Water Warrior (Zora), Flurry Rush (Royal), Zonaite-Powered và Bone Weapon Proficiency.
-- **Combo Fuse** (`#/vi/fuse`): combo vũ khí, mũi tên, khiên.
-- **Cơ chế** (`#/vi/mechanics`): độ bền tiêu hao thế nào.
-- **Chi tiết món** (`#/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
+- **Tra cứu** (`#/vi`): 80 vũ khí cận chiến, 30 cung, 33 khiên. Tìm trên mọi loại, lọc theo đặc tính, sắp xếp theo cột, xem dạng danh sách hoặc lưới. Bộ lọc nằm trên URL (`/vi?cat=two&q=royal&f=zora`).
+- **Tính Fuse** (`/vi/forge?w=royal-claymore&m=molduga-jaw`): 89 nguyên liệu, có ô tìm kèm ảnh; tính Strong Fusion (Gerudo), Water Warrior (Zora), Flurry Rush (Royal), Zonaite-Powered và Bone Weapon Proficiency.
+- **Nguyên liệu** (`/vi/materials`, `/vi/material/molduga-jaw`): 89 nguyên liệu Fuse, Fuse Attack và hạng, quái nào rơi (kèm nơi hay gặp quái đó) lấy từ Hyrule Compendium API.
+- **Combo Fuse** (`/vi/fuse`): combo vũ khí, mũi tên, khiên.
+- **Cơ chế** (`/vi/mechanics`): độ bền tiêu hao thế nào.
+- **Chi tiết món** (`/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
 
 Đổi `vi` thành `en` trong URL để xem bản tiếng Anh. Tên món là link tới trang Zelda Wiki tương ứng.
 
@@ -35,7 +36,7 @@ src/
 │  └─ wiki.ts     # link Zelda Wiki
 ├─ components/    # Layout, Forge, Ledger, Gauge, Icon, WikiLink, DataTable, MechanicsCards
 ├─ pages/         # ArmoryPage, FuseMetaPage, MechanicsPage, NotFoundPage
-├─ router.tsx     # React Router, hash routing (#/vi/fuse) cho GitHub Pages
+├─ router.tsx     # React Router, URL sạch (/vi/item/…); link cũ dạng #/ tự chuyển
 └─ main.tsx
 tests/  # fuse.test.ts, compendium.test.ts
 ```
@@ -43,6 +44,13 @@ tests/  # fuse.test.ts, compendium.test.ts
 - Sửa số liệu: chỉ đụng `src/data/`.
 - Thêm trang: tạo component trong `src/pages/`, thêm route vào `src/router.tsx` và link vào `Layout`.
 - Thêm ngôn ngữ: tạo `src/i18n/<lang>.ts` kiểu `Dict`, thêm vào `LANGS`/`DICTS`, thêm nội dung trong `src/data/meta.ts`.
+
+## URL, xem trước link, cài app
+
+- URL sạch nhờ `createBrowserRouter`; `vercel.json` trả `index.html` cho các đường dẫn không có file.
+- `scripts/prerender.ts` chạy sau `vite build`: tạo 474 file HTML (mọi trang × 2 ngôn ngữ) có `<title>`, mô tả, Open Graph/Twitter riêng, cộng `sitemap.xml` và `robots.txt`. Đặt `SITE_URL` để đổi tên miền (mặc định `https://totk-armory-bamboobia.vercel.app`).
+- PWA (`vite-plugin-pwa`): cài lên màn hình chính, mở offline; dữ liệu và ảnh Hyrule Compendium được cache sau lần xem đầu (ảnh 60 ngày, dữ liệu 30 ngày).
+- Icon app và ảnh `og.png` là hình tự vẽ, không phải hình trong game.
 
 ## Công thức Fuse
 

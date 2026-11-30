@@ -1,9 +1,11 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { DataTable } from '../components/DataTable'
 import { META } from '../data/meta'
 import { useLang } from '../i18n'
 
 export function FuseMetaPage() {
   const { lang, t } = useLang()
+  usePageTitle(t.nav.fuse)
   const meta = META[lang]
   return (
     <section className="band">

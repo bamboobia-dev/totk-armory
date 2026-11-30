@@ -1,12 +1,67 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
-// base './' keeps asset paths relative, so the build works on GitHub Pages
-// (bamboobia-dev.github.io/totk-armory/) and when opened from any folder.
 export default defineConfig({
-  base: './',
-  plugins: [react()],
+  base: '/',
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.png', 'apple-touch-icon.png'],
+      manifest: {
+        name: 'TOTK Armory',
+        short_name: 'TOTK Armory',
+        description: 'Tra cứu vũ khí, độ bền và tính Fuse cho Zelda: Tears of the Kingdom',
+        lang: 'vi',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#1f4d3f',
+        theme_color: '#1f4d3f',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // App shell: every built file, so the app opens with no network.
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+        globIgnores: ['**/og.png', 'vi/**', 'en/**'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
+        runtimeCaching: [
+          {
+            // Compendium pictures: keep for 60 days once seen.
+            urlPattern: ({ url }) => url.hostname === 'api.hyrule-compendium.com' && url.pathname.endsWith('/image'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'compendium-images',
+              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // Compendium JSON: show cached data at once, refresh in the background.
+            urlPattern: ({ url }) => url.hostname === 'api.hyrule-compendium.com',
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'compendium-data',
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'fonts', cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
+      },
+    }),
+  ],
   test: {
     include: ['tests/**/*.test.ts'],
   },

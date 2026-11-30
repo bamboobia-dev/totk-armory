@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { useDeferredValue, useMemo } from 'react'
 import { useLang } from '../i18n'
 import { CATEGORIES, ITEMS, TRAIT_FILTERS, queryItems, type SortKey } from '../lib/items'
 import { defaultDir, useLookupQuery } from '../hooks/useLookupQuery'
@@ -12,10 +13,13 @@ const MELEE = new Set<string>(['one', 'two', 'spear'])
 
 export function LookupPage() {
   const { lang, t } = useLang()
+  usePageTitle(t.lookup.h)
   const [state, update] = useLookupQuery()
   const searching = state.q.trim().length > 0
   const effectiveCategory = searching ? 'all' : state.category
-  const items = useMemo(() => queryItems(state), [state])
+  // Typing stays responsive on slow phones: the list re-renders with the deferred query.
+  const deferred = useDeferredValue(state)
+  const items = useMemo(() => queryItems(deferred), [deferred])
 
   const primaryLabel =
     effectiveCategory === 'shield' ? t.guard : effectiveCategory === 'bow' ? t.perShot : t.dmg
@@ -107,7 +111,12 @@ export function LookupPage() {
             </button>
           </div>
         </div>
-        {showDecayed && <p className="hint">{t.lookup.versionHelp}</p>}
+        {showDecayed && (
+          <details className="hint">
+            <summary>{t.lookup.versionWhat}</summary>
+            {t.lookup.versionHelp}
+          </details>
+        )}
 
         {filtersApply && (
           <div className="chips" role="group" aria-label={t.lookup.filtersLabel}>

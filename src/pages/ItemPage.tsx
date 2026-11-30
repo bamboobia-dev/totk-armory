@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { Link, useParams } from 'react-router'
 import { useLang } from '../i18n'
 import { categoryMax, findItem, neighbours, rankInCategory } from '../lib/items'
@@ -13,6 +14,7 @@ export function ItemPage() {
   const { slug } = useParams()
   const item = findItem(slug)
   const compendium = useCompendiumEntry(item?.name)
+  usePageTitle(item?.name)
 
   if (!item) {
     return (
@@ -55,7 +57,7 @@ export function ItemPage() {
 
         <div className="item-hero">
           <div className="frame">
-            <ItemImage key={item.name} name={item.name} fallback={item.category} src={entry?.image} />
+            <ItemImage key={item.name} name={item.name} fallback={item.category} src={entry?.image} eager />
           </div>
           <div className="item-info">
             <span className="chip">{t.groups[item.category]}</span>

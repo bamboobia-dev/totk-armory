@@ -57,7 +57,8 @@ select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible
 .searchbox { position: relative; margin-bottom: 10px; }
 .searchbox input { width: 100%; min-height: 48px; padding: 10px 76px 10px 14px; font-size: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .searchbox .clear { position: absolute; right: 6px; top: 6px; height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: var(--line); color: var(--ink); cursor: pointer; }
-.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: thin; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; margin-bottom: 10px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar, .toolbar::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
 .tab { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 500; font-size: 14px; cursor: pointer; min-height: 40px; }
 .tab svg { width: 20px; height: 20px; }
 .tab[aria-selected='true'] { background: var(--moss); color: #fff; border-color: var(--moss); }
@@ -234,3 +235,34 @@ th { font-size: 13px; color: var(--mute); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 .howto { margin-bottom: 14px; border-left: 4px solid var(--gold); }
 .howto h2 { font-size: 18px; }
+
+/* Materials */
+.mgroup { margin-bottom: 18px; }
+.mgroup-h { font-size: 16px; margin: 14px 0 8px; color: var(--mute); }
+.irow.mrow { grid-template-columns: 52px minmax(0, 2fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.mgroup .irow.mrow:first-child { border-top: 0; }
+.bigstats.one { grid-template-columns: minmax(0, 320px); }
+.drops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.drops li { display: grid; gap: 4px; }
+.cap { text-transform: capitalize; }
+@media (max-width: 700px) { .irow.mrow { grid-template-columns: 44px minmax(0, 1fr) 72px; } .bigstats.one { grid-template-columns: minmax(0, 1fr); } }
+.head-actions { display: flex; gap: 6px; }
+.langbtn.install { padding: 0 12px; }
+
+/* Phones: horizontal rows scroll without a visible scrollbar; a soft fade on the right edge hints there is more */
+@media (max-width: 700px) {
+  .tabs, .toolbar, .chips, .nav {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    padding-right: 28px;
+  }
+  .tabs { margin-left: -14px; margin-right: -14px; padding-left: 14px; }
+}
+details.hint summary { cursor: pointer; color: var(--teal); width: fit-content; min-height: 28px; display: flex; align-items: center; }
+details.hint[open] summary { margin-bottom: 4px; }
+
+/* Rendering cost: rows/cards outside the viewport are skipped by the browser until scrolled near
+   (like virtual scrolling, but every row stays in the DOM, so Ctrl+F, screen readers and scroll
+   restoration keep working). */
+.irow { content-visibility: auto; contain-intrinsic-size: auto 61px; }
+.gcard { content-visibility: auto; contain-intrinsic-size: auto 190px; }
