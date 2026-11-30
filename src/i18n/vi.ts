@@ -53,6 +53,7 @@ export const vi = {
     versionLabel: 'Bản',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
+    versionWhat: 'Pristine và Decayed là gì?',
     versionHelp:
       'Decayed: bản bị Gloom làm hỏng của 32 vũ khí Hyrule (Traveler\'s, Soldier\'s, Royal, Zora…), yếu hơn. Pristine ✨: bản lành, lấy từ bóng lính ở Depths sau khi đã làm vỡ bản Decayed cùng tên. Đồ Zonai, đồ quái, cung, khiên chỉ có một bản.',
     viewList: 'Danh sách',

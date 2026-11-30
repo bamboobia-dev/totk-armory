@@ -109,7 +109,12 @@ export function LookupPage() {
             </button>
           </div>
         </div>
-        {showDecayed && <p className="hint">{t.lookup.versionHelp}</p>}
+        {showDecayed && (
+          <details className="hint">
+            <summary>{t.lookup.versionWhat}</summary>
+            {t.lookup.versionHelp}
+          </details>
+        )}
 
         {filtersApply && (
           <div className="chips" role="group" aria-label={t.lookup.filtersLabel}>

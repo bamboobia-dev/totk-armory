@@ -53,6 +53,7 @@ export const en: Dict = {
     versionLabel: 'Version',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
+    versionWhat: 'What are Pristine and Decayed?',
     versionHelp:
       "Decayed: the Gloom-damaged version of 32 Hyrulean weapons (Traveler's, Soldier's, Royal, Zora…), weaker. Pristine ✨: the intact version, taken from Spectral Figures in the Depths once you've broken a Decayed one of the same name. Zonai gear, monster gear, bows and shields have only one version.",
     viewList: 'List',
