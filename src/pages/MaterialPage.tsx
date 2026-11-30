@@ -45,7 +45,7 @@ export function MaterialPage() {
 
         <div className="item-hero">
           <div className="frame">
-            <ItemImage key={m.slug} name={m.name} fallback="fuse" src={entry?.image} disabled={!hasEntry} />
+            <ItemImage key={m.slug} name={m.name} fallback="fuse" src={entry?.image} disabled={!hasEntry} eager />
           </div>
           <div className="item-info">
             <span className="chip">{t.forge.mgroup[m.group]}</span>

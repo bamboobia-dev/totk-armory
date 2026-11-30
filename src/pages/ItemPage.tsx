@@ -57,7 +57,7 @@ export function ItemPage() {
 
         <div className="item-hero">
           <div className="frame">
-            <ItemImage key={item.name} name={item.name} fallback={item.category} src={entry?.image} />
+            <ItemImage key={item.name} name={item.name} fallback={item.category} src={entry?.image} eager />
           </div>
           <div className="item-info">
             <span className="chip">{t.groups[item.category]}</span>

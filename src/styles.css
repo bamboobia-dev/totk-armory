@@ -260,3 +260,9 @@ th { font-size: 13px; color: var(--mute); font-weight: 500; }
 }
 details.hint summary { cursor: pointer; color: var(--teal); width: fit-content; min-height: 28px; display: flex; align-items: center; }
 details.hint[open] summary { margin-bottom: 4px; }
+
+/* Rendering cost: rows/cards outside the viewport are skipped by the browser until scrolled near
+   (like virtual scrolling, but every row stays in the DOM, so Ctrl+F, screen readers and scroll
+   restoration keep working). */
+.irow { content-visibility: auto; contain-intrinsic-size: auto 61px; }
+.gcard { content-visibility: auto; contain-intrinsic-size: auto 190px; }
