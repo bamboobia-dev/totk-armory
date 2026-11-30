@@ -3,8 +3,9 @@
 Tra cứu sát thương, độ bền và máy tính Fuse cho *The Legend of Zelda: Tears of the Kingdom*.
 Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese and English.
 
-- **Bảng tra & Lò rèn** (`#/vi`): 80 vũ khí cận chiến, 30 cung, 33 khiên; máy tính Fuse với 89 nguyên liệu, tính cả Strong Fusion (Gerudo), Water Warrior (Zora), Flurry Rush (Royal), Zonaite-Powered và Bone Weapon Proficiency.
-- **Fuse meta** (`#/vi/fuse`): combo vũ khí, mũi tên, khiên.
+- **Tra cứu** (`#/vi`): 80 vũ khí cận chiến, 30 cung, 33 khiên. Tìm trên mọi loại, lọc theo đặc tính, sắp xếp theo cột, xem dạng danh sách hoặc lưới. Bộ lọc nằm trên URL (`#/vi?cat=two&q=royal&f=zora`).
+- **Tính Fuse** (`#/vi/forge?w=royal-claymore&m=molduga-jaw`): 89 nguyên liệu, có ô tìm kèm ảnh; tính Strong Fusion (Gerudo), Water Warrior (Zora), Flurry Rush (Royal), Zonaite-Powered và Bone Weapon Proficiency.
+- **Combo Fuse** (`#/vi/fuse`): combo vũ khí, mũi tên, khiên.
 - **Cơ chế** (`#/vi/mechanics`): độ bền tiêu hao thế nào.
 - **Chi tiết món** (`#/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
 

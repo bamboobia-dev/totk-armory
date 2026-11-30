@@ -1,17 +1,18 @@
 import { Link, useParams } from 'react-router'
 import { useLang } from '../i18n'
-import { findItem } from '../lib/items'
+import { categoryMax, findItem, neighbours, rankInCategory } from '../lib/items'
 import { entryUrl } from '../lib/compendium'
 import { useCompendiumEntry } from '../lib/useCompendium'
 import { ItemImage } from '../components/ItemImage'
+import { StatBar } from '../components/StatBar'
 import { WikiLink } from '../components/WikiLink'
 
-/** Detail page: our stats plus the in-game compendium entry from the Hyrule Compendium API. */
+/** Item detail: framed picture, stats with rank in type, Compendium entry, prev/next in type. */
 export function ItemPage() {
   const { lang, t } = useLang()
   const { slug } = useParams()
   const item = findItem(slug)
-  const compendium = useCompendiumEntry(item?.data.name)
+  const compendium = useCompendiumEntry(item?.name)
 
   if (!item) {
     return (
@@ -24,116 +25,135 @@ export function ItemPage() {
     )
   }
 
-  const { data } = item
+  const { prev, next } = neighbours(item)
+  const isShield = item.category === 'shield'
+  const primaryLabel = isShield ? t.guard : item.category === 'bow' ? t.perShot : t.dmg
+  const pRank = rankInCategory(item, 'primary')
+  const dRank = rankInCategory(item, 'durability')
+  const entry = compendium.status === 'ready' ? compendium.entry : undefined
+
   return (
     <section className="band">
       <div className="wrap item">
-        <Link className="back" to={`/${lang}`}>
-          {t.item.back}
-        </Link>
-
-        <div className="item-head">
-          <div className="ic big-ic">
-            <ItemImage
-              key={data.name}
-              name={data.name}
-              fallback={item.category}
-              src={compendium.status === 'ready' ? compendium.entry.image : undefined}
-            />
+        <div className="item-nav">
+          <Link className="back" to={`/${lang}?cat=${item.category}`}>
+            {t.item.back}
+          </Link>
+          <div className="pn">
+            {prev && (
+              <Link to={`/${lang}/item/${prev.slug}`} title={prev.name}>
+                {t.item.prev}
+              </Link>
+            )}
+            {next && (
+              <Link to={`/${lang}/item/${next.slug}`} title={next.name}>
+                {t.item.next}
+              </Link>
+            )}
           </div>
-          <div>
-            <p className="note">{t.groups[item.category]}</p>
-            <h1>{data.name}</h1>
-            <div className="links">
-              <WikiLink name={data.name} className="mini dark">
+        </div>
+
+        <div className="item-hero">
+          <div className="frame">
+            <ItemImage key={item.name} name={item.name} fallback={item.category} src={entry?.image} />
+          </div>
+          <div className="item-info">
+            <span className="chip">{t.groups[item.category]}</span>
+            <h1>{item.name}</h1>
+            {item.note && <p className="note">{t.notes[item.note]}</p>}
+            {item.arrows && item.arrows > 1 && <p className="note">{t.item.arrows(item.arrows)}</p>}
+
+            <div className="bigstats">
+              <div className="bs">
+                <div className="bs-top">
+                  <span>{primaryLabel}</span>
+                  <b>{item.primary}</b>
+                </div>
+                <StatBar value={item.primary} max={categoryMax(item.category, 'primary')} kind="dmg" />
+                <small>
+                  {t.item.rank(pRank.rank, pRank.of)}
+                  {item.perArrow && item.arrows && item.arrows > 1 ? ` · ${t.item.perArrow(item.perArrow)}` : ''}
+                </small>
+              </div>
+              <div className="bs">
+                <div className="bs-top">
+                  <span>{t.durL}</span>
+                  <b>{item.durability}</b>
+                </div>
+                <StatBar value={item.durability} max={categoryMax(item.category, 'durability')} kind="dur" />
+                <small>{t.item.rank(dRank.rank, dRank.of)}</small>
+              </div>
+            </div>
+
+            {item.decayed && (
+              <p className="decline">
+                <span className="tag">{t.item.decayed}</span> {primaryLabel} {item.decayed.primary} · {t.durL}{' '}
+                {item.decayed.durability}
+              </p>
+            )}
+
+            <div className="actions">
+              {item.fusable && (
+                <Link className="cta" to={`/${lang}/forge?w=${item.slug}`}>
+                  ⚒ {t.item.fuseThis}
+                </Link>
+              )}
+              <WikiLink name={item.name} className="mini dark">
                 Zelda Wiki ↗
               </WikiLink>
-              <a className="mini dark" href={entryUrl(data.name)} target="_blank" rel="noopener noreferrer">
+              <a className="mini dark" href={entryUrl(item.name)} target="_blank" rel="noopener noreferrer">
                 {t.item.raw}
               </a>
             </div>
           </div>
         </div>
 
-        <div className="grid2">
-          <div className="card">
-            <h3>{t.item.ourStats}</h3>
-            <table>
-              <tbody>
-                {item.kind === 'melee' && (
-                  <>
-                    <tr>
-                      <th>{t.item.pristine}</th>
-                      <td className="num">
-                        {t.item.attack} {item.data.attack} · {t.durL} {item.data.durability}
-                      </td>
-                    </tr>
-                    {item.data.decayed && (
-                      <tr>
-                        <th>{t.item.decayed}</th>
-                        <td className="num">
-                          {t.item.attack} {item.data.decayed.attack} · {t.durL} {item.data.decayed.durability}
-                        </td>
-                      </tr>
-                    )}
-                  </>
-                )}
-                {item.kind === 'bow' && (
-                  <tr>
-                    <th>{t.item.attack}</th>
-                    <td className="num">
-                      {item.data.attack}
-                      {item.data.arrows > 1 ? ` ×${item.data.arrows}` : ''} · {t.durL} {item.data.durability}
-                    </td>
-                  </tr>
-                )}
-                {item.kind === 'shield' && (
-                  <tr>
-                    <th>{t.guard}</th>
-                    <td className="num">
-                      {item.data.guard} · {t.durL} {item.data.durability}
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            {'note' in data && data.note && <p className="note">{t.notes[data.note]}</p>}
-            {item.kind === 'bow' && item.data.arrows > 1 && <p className="note">{t.item.arrows(item.data.arrows)}</p>}
-          </div>
-
-          <div className="card">
-            <h3>{t.item.compendium}</h3>
-            {compendium.status === 'loading' && <p className="note">{t.item.loading}</p>}
-            {compendium.status === 'error' && <p className="note">{t.item.error}</p>}
-            {compendium.status === 'missing' && <p className="note">{t.item.missing}</p>}
-            {compendium.status === 'ready' && (
-              <>
-                <p className="note">{t.item.compendiumNo(compendium.entry.id)}</p>
-                <blockquote lang="en">{compendium.entry.description}</blockquote>
-                <p className="note">{t.item.descNote}</p>
-                {compendium.entry.properties?.effect && (
-                  <p>
-                    <b>{t.item.effect}:</b> {compendium.entry.properties.effect}
-                  </p>
-                )}
-                {!!compendium.entry.common_locations?.length && (
-                  <p>
-                    <b>{t.item.locations}:</b> {compendium.entry.common_locations.join(', ')}
-                  </p>
-                )}
-                {!!compendium.entry.drops?.length && (
-                  <p>
-                    <b>{t.item.drops}:</b> {compendium.entry.drops.join(', ')}
-                  </p>
-                )}
-                {compendium.entry.properties?.attack != null && item.kind !== 'shield' && (
-                  <p className="note">
-                    {t.item.apiStats(compendium.entry.properties.attack, compendium.entry.properties.defense ?? 0)}
-                  </p>
-                )}
-              </>
-            )}
-          </div>
+        <div className="card compendium">
+          <h2>
+            {t.item.compendium}
+            {entry && <small className="note"> · {t.item.compendiumNo(entry.id)}</small>}
+          </h2>
+          {compendium.status === 'loading' && <p className="note">{t.item.loading}</p>}
+          {compendium.status === 'error' && <p className="note">{t.item.error}</p>}
+          {compendium.status === 'missing' && <p className="note">{t.item.missing}</p>}
+          {entry && (
+            <>
+              <blockquote lang="en">{entry.description}</blockquote>
+              <p className="note">{t.item.descNote}</p>
+              {entry.properties?.effect && (
+                <p>
+                  <b>{t.item.effect}:</b> {entry.properties.effect}
+                </p>
+              )}
+              {!!entry.common_locations?.length && (
+                <div className="kv">
+                  <b>{t.item.locations}</b>
+                  <div className="chips">
+                    {entry.common_locations.map((l) => (
+                      <span className="chip" key={l}>
+                        {l}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {!!entry.drops?.length && (
+                <div className="kv">
+                  <b>{t.item.drops}</b>
+                  <div className="chips">
+                    {entry.drops.map((d) => (
+                      <span className="chip" key={d}>
+                        {d}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {entry.properties?.attack != null && !isShield && (
+                <p className="note">{t.item.apiStats(entry.properties.attack, entry.properties.defense ?? 0)}</p>
+              )}
+            </>
+          )}
         </div>
       </div>
     </section>

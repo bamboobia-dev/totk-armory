@@ -47,6 +47,6 @@ describe('item slugs', () => {
     const slugs = names.map(itemSlug)
     expect(new Set(slugs).size).toBe(slugs.length)
     expect(itemSlug("Royal Guard's Claymore")).toBe('royal-guards-claymore')
-    expect(findItem('royal-guards-claymore')?.data.name).toBe("Royal Guard's Claymore")
+    expect(findItem('royal-guards-claymore')?.name).toBe("Royal Guard's Claymore")
   })
 })

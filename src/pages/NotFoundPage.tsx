@@ -6,7 +6,7 @@ export function NotFoundPage() {
   return (
     <div className="notfound">
       <h2>404</h2>
-      <Link to={`/${lang}`}>{t.nav.armory}</Link>
+      <Link to={`/${lang}`}>{t.nav.lookup}</Link>
     </div>
   )
 }

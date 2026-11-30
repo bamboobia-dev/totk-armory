@@ -9,18 +9,20 @@ interface Props {
   fallback: string
   /** Use a known image URL (from the JSON entry) instead of building one. */
   src?: string
+  /** Skip the network and show the fallback icon (objects with no Compendium entry). */
+  disabled?: boolean
 }
 
 /**
  * Item picture served by the Hyrule Compendium API (hotlinked, not stored in this repo).
  * Falls back to the app's own category icon when the image is missing or fails.
  */
-export function ItemImage({ name, fallback, src }: Props) {
+export function ItemImage({ name, fallback, src, disabled }: Props) {
   const url = src ?? imageUrl(name)
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [loaded, setLoaded] = useState(false)
 
-  if (failedUrl === url) return <Icon name={fallback} />
+  if (disabled || !name || failedUrl === url) return <Icon name={fallback} />
   return (
     <>
       {!loaded && <Icon name={fallback} />}
