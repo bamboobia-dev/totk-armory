@@ -3,7 +3,7 @@ import { useLang } from '../i18n'
 import { findItem } from '../lib/items'
 import { entryUrl } from '../lib/compendium'
 import { useCompendiumEntry } from '../lib/useCompendium'
-import { Icon } from '../components/Icon'
+import { ItemImage } from '../components/ItemImage'
 import { WikiLink } from '../components/WikiLink'
 
 /** Detail page: our stats plus the in-game compendium entry from the Hyrule Compendium API. */
@@ -34,7 +34,12 @@ export function ItemPage() {
 
         <div className="item-head">
           <div className="ic big-ic">
-            <Icon name={item.category} />
+            <ItemImage
+              key={data.name}
+              name={data.name}
+              fallback={item.category}
+              src={compendium.status === 'ready' ? compendium.entry.image : undefined}
+            />
           </div>
           <div>
             <p className="note">{t.groups[item.category]}</p>
@@ -125,11 +130,6 @@ export function ItemPage() {
                   <p className="note">
                     {t.item.apiStats(compendium.entry.properties.attack, compendium.entry.properties.defense ?? 0)}
                   </p>
-                )}
-                {compendium.entry.image && (
-                  <a className="mini dark" href={compendium.entry.image} target="_blank" rel="noopener noreferrer">
-                    {t.item.image}
-                  </a>
                 )}
               </>
             )}

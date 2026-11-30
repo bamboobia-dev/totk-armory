@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { clearCompendiumCache, entrySlug, entryUrl, fetchEntry } from '../src/lib/compendium'
+import { clearCompendiumCache, entrySlug, entryUrl, fetchEntry, imageUrl } from '../src/lib/compendium'
 import { findItem, itemSlug } from '../src/lib/items'
 import { MELEE_WEAPONS } from '../src/data/weapons'
 import { BOWS } from '../src/data/bows'
@@ -13,6 +13,9 @@ describe('compendium client', () => {
 
   it('builds API slugs and URLs', () => {
     expect(entrySlug("Royal Guard's Claymore")).toBe("royal_guard's_claymore")
+    expect(imageUrl("Royal Guard's Claymore")).toBe(
+      "https://api.hyrule-compendium.com/v3/compendium/entry/royal_guard's_claymore/image?game=totk",
+    )
     expect(entryUrl('Royal Claymore')).toBe('https://api.hyrule-compendium.com/v3/compendium/entry/royal_claymore?game=totk')
   })
 

@@ -135,7 +135,6 @@ export const en: Dict = {
     locations: "Common locations",
     drops: "Drops",
     apiStats: (atk: number, def: number) => `API stats: attack ${atk}, defense ${def}. The API usually stores the decayed version.`,
-    image: "Compendium image ↗",
     raw: "API data ↗",
     notFound: "Item not found.",
   },

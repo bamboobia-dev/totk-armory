@@ -107,3 +107,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .item table th{width:40%}
 .wk-ext{margin-left:6px;font-size:12px;color:var(--mute);text-decoration:none;padding:2px 4px}
 .wk-ext:hover,.wk-ext:focus-visible{color:var(--teal)}
+
+/* Item pictures from the Compendium API */
+.row .ic,.big-ic{position:relative;overflow:hidden}
+.row .ic img{width:40px;height:40px;object-fit:contain}
+.big-ic{width:96px;height:96px}
+.big-ic img{width:88px;height:88px;object-fit:contain}

@@ -29,6 +29,11 @@ export function entryUrl(name: string): string {
   return `${COMPENDIUM_BASE}/compendium/entry/${encodeURIComponent(entrySlug(name))}?game=totk`
 }
 
+/** Image route of an entry; works without fetching the JSON first. */
+export function imageUrl(name: string): string {
+  return `${COMPENDIUM_BASE}/compendium/entry/${encodeURIComponent(entrySlug(name))}/image?game=totk`
+}
+
 const cache = new Map<string, Promise<CompendiumEntry | null>>()
 
 /**

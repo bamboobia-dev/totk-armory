@@ -133,7 +133,6 @@ export const vi = {
     locations: "Thường gặp ở",
     drops: "Rơi ra",
     apiStats: (atk: number, def: number) => `Chỉ số theo API: tấn công ${atk}, phòng thủ ${def}. API thường lưu bản mục.`,
-    image: "Ảnh trên Compendium ↗",
     raw: "Dữ liệu API ↗",
     notFound: "Không tìm thấy món này.",
   },

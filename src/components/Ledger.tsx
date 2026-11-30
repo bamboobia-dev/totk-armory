@@ -7,6 +7,7 @@ import { SHIELDS } from '../data/shields'
 import type { EquipmentCategory } from '../data/types'
 import { useLang, type Dict } from '../i18n'
 import { Icon } from './Icon'
+import { ItemImage } from './ItemImage'
 import { Gauge } from './Gauge'
 import { WikiLink } from './WikiLink'
 
@@ -126,7 +127,7 @@ export function Ledger() {
           rows.map((r) => (
             <div className="row" key={r.name}>
               <div className="ic">
-                <Icon name={tab} />
+                <ItemImage key={r.name} name={r.name} fallback={tab} />
               </div>
               <div>
                 <div className="nm">
