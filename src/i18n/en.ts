@@ -173,6 +173,8 @@ export const en: Dict = {
     notFound: 'Item not found.',
   },
   meta: {
+    tryIt: 'Try it in the calculator ⚒',
+    or: 'or',
     comboH: 'Weapon combos',
     comboCols: ['Stage', 'Base weapon', 'Fused onto it', 'Result', "Why it's good"],
     arrowH: 'Arrow combos',

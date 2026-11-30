@@ -173,6 +173,8 @@ export const vi = {
     notFound: 'Không tìm thấy món này.',
   },
   meta: {
+    tryIt: 'Tính thử trong máy tính ⚒',
+    or: 'hoặc',
     comboH: 'Combo vũ khí',
     comboCols: ['Giai đoạn', 'Vũ khí làm cán', 'Món gắn lên', 'Kết quả', 'Vì sao mạnh'],
     arrowH: 'Combo mũi tên',
