@@ -51,7 +51,8 @@ export const en: Dict = {
     versionLabel: 'Version',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
-    versionHelp: 'Pristine is the fresh version (dropped in the Depths, higher stats). Decayed is the worn version found on the surface.',
+    versionHelp:
+      "Decayed: the Gloom-damaged version of 32 Hyrulean weapons (Traveler's, Soldier's, Royal, Zora…), weaker. Pristine ✨: the intact version, taken from Spectral Figures in the Depths once you've broken a Decayed one of the same name. Zonai gear, monster gear, bows and shields have only one version.",
     viewList: 'List',
     viewGrid: 'Grid',
     filtersLabel: 'Filter',
@@ -126,6 +127,9 @@ export const en: Dict = {
     next: 'Next →',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
+    pristineHowH: 'How to get the Pristine ✨ version',
+    pristineHow: (name: string) =>
+      `Copies found on the surface are usually Decayed. To get a Pristine one: break a Decayed ${name} once (this unlocks it), then find a Spectral Figure standing on a rock pile in the Depths and take the weapon it holds. Figures respawn after every Blood Moon.`,
     arrows: (n: number) => `Fires ${n} arrows per shot`,
     perArrow: (n: number) => `${n} per arrow`,
     compendium: 'Hyrule Compendium',

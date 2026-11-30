@@ -51,7 +51,8 @@ export const vi = {
     versionLabel: 'Bản',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
-    versionHelp: 'Pristine là bản mới (rơi ở Depths, chỉ số cao). Decayed là bản cũ nhặt trên mặt đất, yếu hơn.',
+    versionHelp:
+      'Decayed: bản bị Gloom làm hỏng của 32 vũ khí Hyrule (Traveler\'s, Soldier\'s, Royal, Zora…), yếu hơn. Pristine ✨: bản lành, lấy từ bóng lính ở Depths sau khi đã làm vỡ bản Decayed cùng tên. Đồ Zonai, đồ quái, cung, khiên chỉ có một bản.',
     viewList: 'Danh sách',
     viewGrid: 'Lưới',
     filtersLabel: 'Lọc',
@@ -126,6 +127,9 @@ export const vi = {
     next: 'Sau →',
     pristine: 'Pristine ✨',
     decayed: 'Decayed',
+    pristineHowH: 'Cách lấy bản Pristine ✨',
+    pristineHow: (name: string) =>
+      `Bản nhặt trên mặt đất thường là Decayed. Muốn có bản Pristine: dùng tới khi làm vỡ một cây ${name} Decayed (để mở khóa), rồi xuống Depths tìm bóng lính đứng trên đống đá và lấy vũ khí họ cầm. Bóng lính hồi lại sau mỗi Blood Moon.`,
     arrows: (n: number) => `Bắn ${n} mũi mỗi phát`,
     perArrow: (n: number) => `${n} mỗi mũi`,
     compendium: 'Hyrule Compendium',

@@ -232,3 +232,5 @@ th { font-size: 13px; color: var(--mute); font-weight: 500; }
   .stack td:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+.howto { margin-bottom: 14px; border-left: 4px solid var(--gold); }
+.howto h2 { font-size: 18px; }

@@ -108,6 +108,13 @@ export function ItemPage() {
           </div>
         </div>
 
+        {item.decayed && item.name !== 'Master Sword' && (
+          <div className="card howto">
+            <h2>{t.item.pristineHowH}</h2>
+            <p>{t.item.pristineHow(item.name)}</p>
+          </div>
+        )}
+
         <div className="card compendium">
           <h2>
             {t.item.compendium}
