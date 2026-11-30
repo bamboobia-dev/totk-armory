@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
+import { itemSlug } from '../lib/items'
 import { MELEE_WEAPONS } from '../data/weapons'
 import { BOWS } from '../data/bows'
 import { SHIELDS } from '../data/shields'
@@ -52,7 +54,7 @@ function rowsFor(tab: EquipmentCategory, version: Version, t: Dict): Row[] {
 
 /** Tabbed lookup of every weapon, bow and shield with search and sort. */
 export function Ledger() {
-  const { t } = useLang()
+  const { lang, t } = useLang()
   const [tab, setTab] = useState<EquipmentCategory>('one')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('atk')
@@ -128,7 +130,12 @@ export function Ledger() {
               </div>
               <div>
                 <div className="nm">
-                  <WikiLink name={r.name} />
+                  <Link className="wk" to={`/${lang}/item/${itemSlug(r.name)}`}>
+                    {r.name}
+                  </Link>
+                  <WikiLink name={r.name} className="wk-ext">
+                    ↗
+                  </WikiLink>
                   {r.decayed && <span className="tag">{t.decTag}</span>}
                   {r.singleVersion && <span className="tag">{t.only1}</span>}
                 </div>

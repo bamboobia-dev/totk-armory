@@ -6,6 +6,7 @@ Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese an
 - **Bảng tra & Lò rèn** (`#/vi`): 80 vũ khí cận chiến, 30 cung, 33 khiên; máy tính Fuse với 89 nguyên liệu, tính cả Strong Fusion (Gerudo), Water Warrior (Zora), Flurry Rush (Royal), Zonaite-Powered và Bone Weapon Proficiency.
 - **Fuse meta** (`#/vi/fuse`): combo vũ khí, mũi tên, khiên.
 - **Cơ chế** (`#/vi/mechanics`): độ bền tiêu hao thế nào.
+- **Chi tiết món** (`#/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
 
 Đổi `vi` thành `en` trong URL để xem bản tiếng Anh. Tên món là link tới trang Zelda Wiki tương ứng.
 
@@ -28,12 +29,14 @@ src/
 ├─ i18n/          # vi.ts (định nghĩa kiểu Dict), en.ts, useLang() đọc /:lang trên route
 ├─ lib/
 │  ├─ fuse.ts     # calculateFuse(): hàm thuần, có test
+│  ├─ compendium.ts / useCompendium.ts  # client Hyrule Compendium API + hook
+│  ├─ items.ts    # slug URL cho trang chi tiết
 │  └─ wiki.ts     # link Zelda Wiki
 ├─ components/    # Layout, Forge, Ledger, Gauge, Icon, WikiLink, DataTable, MechanicsCards
 ├─ pages/         # ArmoryPage, FuseMetaPage, MechanicsPage, NotFoundPage
 ├─ router.tsx     # React Router, hash routing (#/vi/fuse) cho GitHub Pages
 └─ main.tsx
-tests/fuse.test.ts
+tests/  # fuse.test.ts, compendium.test.ts
 ```
 
 - Sửa số liệu: chỉ đụng `src/data/`.

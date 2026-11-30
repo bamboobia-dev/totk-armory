@@ -94,3 +94,16 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .hero.slim{padding-top:clamp(20px,3vw,36px)}
 .notfound{padding:60px 20px;text-align:center}
 @media(max-width:600px){.brand{width:100%}}
+
+/* Item detail page */
+.item .back{display:inline-block;margin-bottom:14px;color:var(--teal);text-decoration:none;min-height:32px}
+.item-head{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+.item-head h1{margin:0 0 6px}
+.big-ic{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--teal) 14%,transparent);flex:none}
+.big-ic svg{width:42px;height:42px}
+.item .links{display:flex;gap:14px;flex-wrap:wrap}
+.mini.dark{color:var(--teal)}
+.item blockquote{margin:8px 0;padding:10px 14px;border-left:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent);border-radius:0 8px 8px 0;font-style:italic}
+.item table th{width:40%}
+.wk-ext{margin-left:6px;font-size:12px;color:var(--mute);text-decoration:none;padding:2px 4px}
+.wk-ext:hover,.wk-ext:focus-visible{color:var(--teal)}

@@ -5,6 +5,7 @@ import { ArmoryPage } from './pages/ArmoryPage'
 import { FuseMetaPage } from './pages/FuseMetaPage'
 import { MechanicsPage } from './pages/MechanicsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ItemPage } from './pages/ItemPage'
 import { isLang, storedLang } from './i18n'
 
 /** Rejects unknown language segments such as /fr/... */
@@ -27,6 +28,7 @@ export const router = createHashRouter([
       { index: true, element: <ArmoryPage /> },
       { path: 'fuse', element: <FuseMetaPage /> },
       { path: 'mechanics', element: <MechanicsPage /> },
+      { path: 'item/:slug', element: <ItemPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
