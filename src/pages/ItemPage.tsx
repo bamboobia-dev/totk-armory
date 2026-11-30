@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { Link, useParams } from 'react-router'
 import { useLang } from '../i18n'
 import { categoryMax, findItem, neighbours, rankInCategory } from '../lib/items'
@@ -13,6 +14,7 @@ export function ItemPage() {
   const { slug } = useParams()
   const item = findItem(slug)
   const compendium = useCompendiumEntry(item?.name)
+  usePageTitle(item?.name)
 
   if (!item) {
     return (

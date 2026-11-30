@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { MELEE_WEAPONS } from '../data/weapons'
@@ -5,6 +6,7 @@ import { MATERIALS } from '../data/materials'
 import type { Material } from '../data/types'
 import { calculateFuse, isBoneCombo } from '../lib/fuse'
 import { itemSlug } from '../lib/items'
+import { materialSlug } from '../lib/materials'
 import { useLang, type Dict } from '../i18n'
 import { Combobox, type ComboOption } from '../components/Combobox'
 import { WikiLink } from '../components/WikiLink'
@@ -13,11 +15,11 @@ const DEFAULT_WEAPON = 'lightscale-trident'
 const DEFAULT_MATERIAL = 'silver-lynel-saber-horn'
 
 const materialLabel = (t: Dict, m: Material) => (m.i18nKey ? t.forge.mats[m.i18nKey] : m.name)
-const materialSlug = (m: Material) => itemSlug(m.i18nKey ?? m.name)
 
 /** Fuse calculator. Choices live in the URL (?w=…&m=…), so item pages can link here preselected. */
 export function ForgePage() {
   const { t } = useLang()
+  usePageTitle(t.forge.h)
   const [params, setParams] = useSearchParams()
 
   const weapon = MELEE_WEAPONS.find((w) => itemSlug(w.name) === (params.get('w') ?? DEFAULT_WEAPON)) ?? MELEE_WEAPONS[0]

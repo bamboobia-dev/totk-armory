@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useMemo } from 'react'
 import { useLang } from '../i18n'
 import { CATEGORIES, ITEMS, TRAIT_FILTERS, queryItems, type SortKey } from '../lib/items'
@@ -12,6 +13,7 @@ const MELEE = new Set<string>(['one', 'two', 'spear'])
 
 export function LookupPage() {
   const { lang, t } = useLang()
+  usePageTitle(t.lookup.h)
   const [state, update] = useLookupQuery()
   const searching = state.q.trim().length > 0
   const effectiveCategory = searching ? 'all' : state.category

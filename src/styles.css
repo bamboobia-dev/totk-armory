@@ -234,3 +234,16 @@ th { font-size: 13px; color: var(--mute); font-weight: 500; }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
 .howto { margin-bottom: 14px; border-left: 4px solid var(--gold); }
 .howto h2 { font-size: 18px; }
+
+/* Materials */
+.mgroup { margin-bottom: 18px; }
+.mgroup-h { font-size: 16px; margin: 14px 0 8px; color: var(--mute); }
+.irow.mrow { grid-template-columns: 52px minmax(0, 2fr) minmax(0, 1fr); border-top: 1px solid var(--line); }
+.mgroup .irow.mrow:first-child { border-top: 0; }
+.bigstats.one { grid-template-columns: minmax(0, 320px); }
+.drops { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.drops li { display: grid; gap: 4px; }
+.cap { text-transform: capitalize; }
+@media (max-width: 700px) { .irow.mrow { grid-template-columns: 44px minmax(0, 1fr) 72px; } .bigstats.one { grid-template-columns: minmax(0, 1fr); } }
+.head-actions { display: flex; gap: 6px; }
+.langbtn.install { padding: 0 12px; }

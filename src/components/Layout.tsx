@@ -1,16 +1,17 @@
 import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { rememberLang, useLang } from '../i18n'
+import { useInstallPrompt } from '../hooks/useInstallPrompt'
 
 /** Compact header: brand + language switch, and one scrollable row of page tabs. */
 export function Layout() {
   const { lang, t } = useLang()
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
+  const install = useInstallPrompt()
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = `${t.brand} · ${t.title}`
     rememberLang(lang)
   }, [lang, t])
 
@@ -31,13 +32,21 @@ export function Layout() {
             <NavLink to={`/${lang}`} end>
               {t.nav.lookup}
             </NavLink>
+            <NavLink to={`/${lang}/materials`}>{t.nav.materials}</NavLink>
             <NavLink to={`/${lang}/forge`}>{t.nav.forge}</NavLink>
             <NavLink to={`/${lang}/fuse`}>{t.nav.fuse}</NavLink>
             <NavLink to={`/${lang}/mechanics`}>{t.nav.mechanics}</NavLink>
           </nav>
+          <div className="head-actions">
+            {install && (
+              <button className="langbtn install" onClick={install}>
+                ⤓ {t.install}
+              </button>
+            )}
           <button className="langbtn" onClick={switchLang} aria-label={t.switchLabel} title={t.switchLabel}>
             {t.switchTo}
           </button>
+          </div>
         </div>
       </header>
       <main>

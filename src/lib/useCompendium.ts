@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { fetchEntry, type CompendiumEntry } from './compendium'
+import { fetchEntry, fetchMonsters, type CompendiumEntry, type CompendiumMonster } from './compendium'
 
 export type CompendiumState =
   | { status: 'loading' }
@@ -24,5 +24,22 @@ export function useCompendiumEntry(name: string | undefined): CompendiumState {
       alive = false
     }
   }, [name])
+  return state
+}
+
+export type MonstersState = { status: 'loading' } | { status: 'ready'; monsters: CompendiumMonster[] } | { status: 'error' }
+
+export function useMonsters(): MonstersState {
+  const [state, setState] = useState<MonstersState>({ status: 'loading' })
+  useEffect(() => {
+    let alive = true
+    fetchMonsters().then(
+      (monsters) => alive && setState({ status: 'ready', monsters }),
+      () => alive && setState({ status: 'error' }),
+    )
+    return () => {
+      alive = false
+    }
+  }, [])
   return state
 }
