@@ -12,6 +12,7 @@ export const vi = {
     forge: 'Tính Fuse',
     fuse: 'Combo Fuse',
     mechanics: 'Cơ chế',
+    cooking: 'Nấu ăn',
   },
   groups: {
     all: 'Tất cả',
@@ -185,6 +186,21 @@ export const vi = {
     shieldCols: ['Combo', 'Công dụng', 'Lưu ý'],
     shieldTip:
       'Để Hylian Shield (800) trống, chỉ dùng để đỡ; Rock Octorok sửa được nó. Nên mang 2–3 khiên: một khiên đỡ đòn, một khiên gắn Rocket, một khiên gắn Emitter. Tin "ghép 2 khiên cộng độ bền" chưa được kiểm chứng.',
+  },
+  cooking: {
+    h: 'Món nấu nên biết',
+    sub: 'Các công thức nổi tiếng, dễ nấu, hiệu quả nhất: tăng công, hồi máu, trị Gloom, chống lạnh, tăng tốc.',
+    groups: { attack: '⚔️ Tăng công', hearts: '❤️ Hồi máu', gloom: '☀️ Gloom', utility: '🛡️ Tiện ích' },
+    source: 'Nguồn',
+    tipsH: 'Mẹo nấu',
+    tips: [
+      'Một món chỉ nên có một loại hiệu ứng: hai hiệu ứng khác nhau sẽ triệt tiêu nhau.',
+      'Nguyên liệu không có hiệu ứng (thịt, táo, gạo…) chỉ tăng tim hồi và thời gian, không tăng độ mạnh.',
+      'Đủ nguyên liệu lên cấp 3 rồi thì chọn ô thứ 5 để kéo dài thời gian: sừng rồng, Star Fragment, Golden Apple.',
+      'Nấu ra Critical (có tiếng nhạc) có thể được cộng thêm thời gian, tim hoặc cấp hiệu ứng.',
+      'Attack Up nhân thẳng vào sát thương, cộng dồn với Fuse và bonus đồ xương ×1.8.',
+    ],
+    note: 'Thời gian có thể lệch vài giây giữa các nguồn. Tên nguyên liệu giữ tiếng Anh như trong game.',
   },
   mechH: 'Độ bền bị trừ khi nào',
   mech: [

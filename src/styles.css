@@ -286,3 +286,14 @@ details.hint[open] summary { margin-bottom: 4px; }
 .rpic img { width: 34px; height: 34px; object-fit: contain; }
 .rname { display: flex; flex-direction: column; line-height: 1.2; font-size: 14px; font-weight: 600; }
 .rname small { font-size: 11px; font-weight: 400; color: var(--mute); }
+
+/* Cooking page */
+.cook-jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.cook-src { font-size: 12px; color: var(--mute); margin-top: auto; }
+.cook-src:hover { color: var(--teal); }
+.cook-tips { margin: 8px 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+.cook-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.cook-pill:hover, .cook-pill:focus-visible { border-color: var(--teal); }
+#cook-attack, #cook-hearts, #cook-gloom, #cook-utility { scroll-margin-top: 80px; }
+.cook-ing { position: relative; display: inline-flex; }
+.cook-n { position: absolute; left: -6px; top: -8px; z-index: 1; background: var(--gold); color: #1d1a10; font-weight: 800; font-size: 12px; line-height: 1; padding: 3px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); pointer-events: none; }

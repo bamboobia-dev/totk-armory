@@ -12,6 +12,7 @@ export const en: Dict = {
     forge: 'Fuse calculator',
     fuse: 'Fuse combos',
     mechanics: 'Mechanics',
+    cooking: 'Cooking',
   },
   groups: {
     all: 'All',
@@ -185,6 +186,21 @@ export const en: Dict = {
     shieldCols: ['Combo', 'What it does', 'Notes'],
     shieldTip:
       'Keep the Hylian Shield (800) bare for blocking; a Rock Octorok can repair it. Carry 2–3 shields: a blocker, a Rocket shield, an Emitter shield. Claims that fusing two shields adds their durability are unverified.',
+  },
+  cooking: {
+    h: 'Recipes worth knowing',
+    sub: 'Well-known, easy and effective recipes: attack up, hearts, Gloom, cold resistance, speed.',
+    groups: { attack: '⚔️ Attack', hearts: '❤️ Hearts', gloom: '☀️ Gloom', utility: '🛡️ Utility' },
+    source: 'Source',
+    tipsH: 'Cooking tips',
+    tips: [
+      'Stick to one effect per dish: two different effects cancel each other out.',
+      'Ingredients with no effect (meat, apples, rice…) add hearts and duration, not strength.',
+      'Once you have enough for level 3, use the 5th slot for duration: a dragon horn, Star Fragment or Golden Apple.',
+      'A critical cook (you hear a jingle) can add duration, hearts or an effect level.',
+      'Attack Up multiplies your damage and stacks with Fuse and the ×1.8 bone bonus.',
+    ],
+    note: 'Durations can differ by a few seconds between sources. Ingredient names are the in-game English names.',
   },
   mechH: 'When durability is spent',
   mech: [
