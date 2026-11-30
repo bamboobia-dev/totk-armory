@@ -33,12 +33,15 @@ export interface Bow {
   /** Arrows fired per shot. One shot always costs 1 durability. */
   arrows: number
   note?: NoteKey
+  /** Counts as bone gear (Bone Weapon Proficiency). */
+  bone?: boolean
 }
 
 export interface Shield {
   name: string
   guard: number
   durability: number
+  bone?: boolean
 }
 
 export type MaterialGroup =

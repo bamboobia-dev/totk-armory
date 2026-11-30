@@ -2,39 +2,40 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { rememberLang, useLang } from '../i18n'
 
-/** Top bar with page navigation and the language switch; pages render in <Outlet />. */
+/** Compact header: brand + language switch, and one scrollable row of page tabs. */
 export function Layout() {
   const { lang, t } = useLang()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = t.title
+    document.title = `${t.brand} · ${t.title}`
     rememberLang(lang)
   }, [lang, t])
 
-  // Same page, other language: /vi/fuse -> /en/fuse
+  // Same page and filters, other language: /vi/forge?w=… -> /en/forge?w=…
   const switchLang = () => {
     const other = lang === 'vi' ? 'en' : 'vi'
-    navigate(pathname.replace(/^\/(vi|en)/, `/${other}`))
+    navigate(pathname.replace(/^\/(vi|en)/, `/${other}`) + search)
   }
 
   return (
     <>
       <header className="topbar">
-        <div className="wrap">
+        <div className="bar-inner">
           <NavLink to={`/${lang}`} end className="brand">
-            {t.title}
+            {t.brand}
           </NavLink>
           <nav className="nav" aria-label="Main">
             <NavLink to={`/${lang}`} end>
-              {t.nav.armory}
+              {t.nav.lookup}
             </NavLink>
+            <NavLink to={`/${lang}/forge`}>{t.nav.forge}</NavLink>
             <NavLink to={`/${lang}/fuse`}>{t.nav.fuse}</NavLink>
             <NavLink to={`/${lang}/mechanics`}>{t.nav.mechanics}</NavLink>
           </nav>
-          <button className="langbtn" onClick={switchLang} aria-label="Switch language">
+          <button className="langbtn" onClick={switchLang} aria-label={t.switchLabel} title={t.switchLabel}>
             {t.switchTo}
           </button>
         </div>

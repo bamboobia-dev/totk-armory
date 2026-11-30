@@ -1,10 +1,12 @@
 import { createHashRouter, Navigate, useParams } from 'react-router'
 import type { ReactNode } from 'react'
 import { Layout } from './components/Layout'
-import { ArmoryPage } from './pages/ArmoryPage'
+import { LookupPage } from './pages/LookupPage'
+import { ForgePage } from './pages/ForgePage'
 import { FuseMetaPage } from './pages/FuseMetaPage'
 import { MechanicsPage } from './pages/MechanicsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ItemPage } from './pages/ItemPage'
 import { isLang, storedLang } from './i18n'
 
 /** Rejects unknown language segments such as /fr/... */
@@ -24,9 +26,11 @@ export const router = createHashRouter([
       </LangGuard>
     ),
     children: [
-      { index: true, element: <ArmoryPage /> },
+      { index: true, element: <LookupPage /> },
+      { path: 'forge', element: <ForgePage /> },
       { path: 'fuse', element: <FuseMetaPage /> },
       { path: 'mechanics', element: <MechanicsPage /> },
+      { path: 'item/:slug', element: <ItemPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
