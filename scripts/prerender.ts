@@ -50,6 +50,11 @@ const pages: Page[] = [
     description: both((l) => DICTS[l].meta.shieldIntro),
   },
   {
+    path: '/cooking',
+    title: both((l) => DICTS[l].cooking.h),
+    description: both((l) => DICTS[l].cooking.sub),
+  },
+  {
     path: '/mechanics',
     title: both((l) => DICTS[l].mechH),
     description: both((l) => DICTS[l].mech.map((c) => c.points[0]).join(' ')),
