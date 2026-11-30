@@ -56,8 +56,8 @@ Kiểm chứng: Strong Zonaite Sword (7) + Captain Construct II Horn (15) = 27, 
 
 ## Deploy
 
-Workflow `.github/workflows/deploy.yml` chạy test và build ở mọi pull request, và deploy lên GitHub Pages khi push vào `main`.
-Bật một lần trong **Settings → Pages → Source: GitHub Actions**. Repo private cần gói GitHub có hỗ trợ Pages.
+Trang chạy trên Vercel: https://totk-armory.vercel.app (tự deploy khi push vào `main`, mỗi pull request có link xem thử).
+Workflow `.github/workflows/ci.yml` chạy test và build ở mọi pull request và mỗi lần push vào `main`.
 
 ## Nguồn số liệu
 
