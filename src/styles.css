@@ -297,3 +297,47 @@ details.hint[open] summary { margin-bottom: 4px; }
 #cook-attack, #cook-hearts, #cook-gloom, #cook-utility { scroll-margin-top: 80px; }
 .cook-ing { position: relative; display: inline-flex; }
 .cook-n { position: absolute; left: -6px; top: -8px; z-index: 1; background: var(--gold); color: #1d1a10; font-weight: 800; font-size: 12px; line-height: 1; padding: 3px 6px; border-radius: 999px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); pointer-events: none; }
+
+/* Korok and shrine map: canvas left, controls right; stacks on phones */
+.map-band .wrap { max-width: 1400px; }
+.map-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.map-head h2 { margin-bottom: 4px; }
+.map-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.map-open { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--gold); color: #1d1404; font-weight: 700; cursor: pointer; }
+.map-open:focus-within { outline: 2px solid var(--teal); outline-offset: 2px; }
+.map-open input, .map-btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.map-tally { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 12px; color: var(--mute); font-size: 14px; }
+.map-tally span { white-space: nowrap; }
+.map-tally b { color: var(--ink); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.map-canvas { position: relative; height: min(78vh, 820px); min-height: 420px; border-radius: 14px; overflow: hidden; background: #10241a; touch-action: none; }
+.map-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.map-legend { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 80px); display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 7px 11px; border-radius: 10px; background: rgba(11, 23, 17, 0.84); color: #dfe9dc; font-size: 13px; }
+.map-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.map-zoom { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.map-zoom button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid #2f5a40; background: #163222; color: #e8f1e4; font-size: 22px; font-weight: 800; cursor: pointer; }
+.map-drop { position: absolute; inset: 0; display: none; place-items: center; background: rgba(16, 36, 26, 0.85); color: #fff; font-size: 20px; font-weight: 800; }
+.map-canvas.over .map-drop { display: grid; }
+.map-side { display: flex; flex-direction: column; gap: 18px; }
+.map-side h3 { margin-bottom: 6px; }
+.map-seg { margin-bottom: 4px; }
+.map-seg button { flex: 1; min-height: 42px; }
+.map-row { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
+.map-row input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--teal); }
+.map-row input[type='range'] { flex: 1; accent-color: var(--gold); }
+.map-detail { padding: 14px; }
+.map-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 6px 0 10px; font-size: 15px; }
+.map-dl dt { color: var(--mute); }
+.map-dl dd { margin: 0; font-variant-numeric: tabular-nums; }
+.map-zd { display: inline-block; margin-bottom: 10px; color: var(--teal); font-weight: 600; }
+.map-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.map-btn { position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-weight: 600; font-size: 14px; cursor: pointer; }
+.map-btn.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.map-btn:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.map-near { list-style: none; margin: 0; padding: 0; }
+.map-near button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left; cursor: pointer; font-size: 14px; }
+.map-near span { white-space: nowrap; color: var(--mute); font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .map-layout { grid-template-columns: minmax(0, 1fr); }
+  .map-canvas { height: 62svh; min-height: 360px; }
+}

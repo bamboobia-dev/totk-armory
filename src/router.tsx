@@ -27,6 +27,7 @@ export const lazyPages = {
   item: page(() => import('./pages/ItemPage'), 'ItemPage'),
   materials: page(() => import('./pages/MaterialsPage'), 'MaterialsPage'),
   material: page(() => import('./pages/MaterialPage'), 'MaterialPage'),
+  map: page(() => import('./pages/MapPage'), 'MapPage'),
 }
 
 // Clean URLs (/vi/item/royal-claymore); vercel.json sends unknown paths to index.html.
@@ -49,6 +50,7 @@ export const createAppRouter = () =>
         { path: 'item/:slug', lazy: lazyPages.item },
         { path: 'materials', lazy: lazyPages.materials },
         { path: 'material/:slug', lazy: lazyPages.material },
+        { path: 'map', lazy: lazyPages.map },
         { path: '*', element: <NotFoundPage /> },
       ],
     },
