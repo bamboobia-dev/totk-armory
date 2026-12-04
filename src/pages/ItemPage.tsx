@@ -7,6 +7,10 @@ import { useCompendiumEntry } from '../lib/useCompendium'
 import { ItemImage } from '../components/ItemImage'
 import { StatBar } from '../components/StatBar'
 import { WikiLink } from '../components/WikiLink'
+import { MELEE_WEAPONS } from '../data/weapons'
+import { MATERIALS } from '../data/materials'
+import { bestFuses } from '../lib/fuse'
+import { materialSlug } from '../lib/materials'
 
 /** Item detail: framed picture, stats with rank in type, Compendium entry, prev/next in type. */
 export function ItemPage() {
@@ -33,6 +37,8 @@ export function ItemPage() {
   const pRank = rankInCategory(item, 'primary')
   const dRank = rankInCategory(item, 'durability')
   const entry = compendium.status === 'ready' ? compendium.entry : undefined
+  const melee = item.fusable ? MELEE_WEAPONS.find((w) => w.name === item.name) : undefined
+  const best = melee ? bestFuses(melee, MATERIALS, 4) : []
 
   return (
     <section className="band">
@@ -117,14 +123,34 @@ export function ItemPage() {
           </div>
         )}
 
+        {best.length > 0 && (
+          <div className="card best">
+            <h2>{t.item.bestH}</h2>
+            <ol className="best-list">
+              {best.map(({ material: m, attack }) => (
+                <li key={m.name}>
+                  <Link to={`/${lang}/material/${materialSlug(m)}`}>{m.i18nKey ? t.forge.mats[m.i18nKey] : m.name}</Link>
+                  <span className="note">+{m.power}</span>
+                  <b>{attack}</b>
+                  <Link className="mini dark" to={`/${lang}/forge?w=${item.slug}&m=${materialSlug(m)}`}>{t.item.tryIt}</Link>
+                </li>
+              ))}
+            </ol>
+            <p className="note">{t.item.bestNote}</p>
+          </div>
+        )}
+
+        {compendium.status === 'error' ? (
+          <p className="note offline">
+            {t.item.offline} <button className="linkbtn" onClick={compendium.retry}>{t.item.retry}</button>
+          </p>
+        ) : compendium.status === 'missing' ? null : (
         <div className="card compendium">
           <h2>
             {t.item.compendium}
             {entry && <small className="note"> · {t.item.compendiumNo(entry.id)}</small>}
           </h2>
           {compendium.status === 'loading' && <p className="note">{t.item.loading}</p>}
-          {compendium.status === 'error' && <p className="note">{t.item.error}</p>}
-          {compendium.status === 'missing' && <p className="note">{t.item.missing}</p>}
           {entry && (
             <>
               <blockquote lang="en">{entry.description}</blockquote>
@@ -164,6 +190,7 @@ export function ItemPage() {
             </>
           )}
         </div>
+        )}
       </div>
     </section>
   )

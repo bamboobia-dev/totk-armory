@@ -66,6 +66,13 @@ export function ArmorPage() {
               <button key={v} aria-pressed={show === v} onClick={() => setShow(v)}>{a.show[v]}</button>
             ))}
           </div>
+          <label className="sel">
+            <span>{a.jump}</span>
+            <select value="" onChange={(e) => { if (e.target.value) document.getElementById(e.target.value)?.scrollIntoView({ block: 'start' }) }}>
+              <option value="">{a.jumpPh}</option>
+              {ARMOR_SETS.map((s) => <option key={s.key} value={s.key}>{setName(s, lang)}</option>)}
+            </select>
+          </label>
           {hasSave && (
             <label className="map-row"><input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} /> {a.missingOnly}</label>
           )}

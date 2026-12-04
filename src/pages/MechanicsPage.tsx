@@ -8,7 +8,8 @@ export function MechanicsPage() {
   return (
     <section className="band">
       <div className="wrap mech">
-        <h2>{t.mechH}</h2>
+        <h1>{t.mechH}</h1>
+        <p className="sub-ink page-head">{t.mechSub}</p>
         <MechanicsCards />
       </div>
     </section>

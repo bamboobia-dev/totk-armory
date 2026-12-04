@@ -139,13 +139,15 @@ export function MapPage() {
     ctx.lineWidth = 1
     ctx.fillStyle = '#8fae98'
     ctx.font = '12px system-ui, sans-serif'
+    // Label every grid line when there is room, every other one when zoomed far out (phones)
+    const every = 1000 * v.s < 48 ? 2000 : 1000
     for (let g = -6000; g <= 6000; g += 1000) {
       const [x] = toScr(g, 0)
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, v.h); ctx.stroke()
-      if (x > 20 && x < v.w - 40) ctx.fillText(String(g), x + 3, 14)
+      if (g % every === 0 && x > 20 && x < v.w - 40) ctx.fillText(String(g), x + 3, 14)
       const [, y] = toScr(0, g)
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(v.w, y); ctx.stroke()
-      if (y > 24 && y < v.h - 8) ctx.fillText(String(-g), 4, y - 3)
+      if (g % every === 0 && y > 24 && y < v.h - 8) ctx.fillText(String(-g), 4, y - 3)
     }
     const r = Math.max(3, Math.min(7, v.s * 40))
     for (const s of shown) {
@@ -349,7 +351,7 @@ export function MapPage() {
       <div className="wrap">
         <div className="map-head">
           <div>
-            <h2>{m.h}</h2>
+            <h1>{m.h}</h1>
             <p className="sub-ink">{m.sub}</p>
           </div>
           <div className="map-actions">

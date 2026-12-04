@@ -13,6 +13,12 @@ import { WikiLink } from '../components/WikiLink'
 
 const DEFAULT_WEAPON = 'lightscale-trident'
 const DEFAULT_MATERIAL = 'silver-lynel-saber-horn'
+/** Quick picks: [weapon slug, material slug, label] */
+const PRESETS: [string, string, string][] = [
+  ['royal-claymore', 'silver-lynel-saber-horn', 'Royal Claymore + Silver Lynel'],
+  ['gerudo-scimitar', 'black-lizalfos-horn', 'Gerudo Scimitar + Black Lizalfos'],
+  ['lightscale-trident', 'silver-lynel-saber-horn', 'Lightscale Trident + Silver Lynel'],
+]
 
 const materialLabel = (t: Dict, m: Material) => (m.i18nKey ? t.forge.mats[m.i18nKey] : m.name)
 
@@ -127,6 +133,12 @@ export function ForgePage() {
                 <div className="n d">{r.totalHits}</div>
                 <div className="l">{t.forge.hits}</div>
               </div>
+            </div>
+            <div className="presets">
+              <span>{t.forge.quick}</span>
+              {PRESETS.map(([w, m, label]) => (
+                <button key={label} onClick={() => set({ w, m })}>{label}</button>
+              ))}
             </div>
             <div className="formula">
               {weapon.attack} {t.forge.fBase}
