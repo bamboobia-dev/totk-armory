@@ -341,3 +341,24 @@ details.hint[open] summary { margin-bottom: 4px; }
   .map-layout { grid-template-columns: minmax(0, 1fr); }
   .map-canvas { height: 62svh; min-height: 360px; }
 }
+
+/* ---- armor */
+.armor-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 8px; }
+.armor-tools .searchbox { flex: 1 1 260px; margin: 0; }
+.armor-group { margin: 22px 0 6px; }
+.armor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.armor-card { scroll-margin-top: 80px; }
+.armor-card header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 6px; }
+.armor-card header h3 { margin: 0; margin-right: auto; }
+.armor-card .chip.done { background: color-mix(in srgb, #7fd35a 30%, transparent); }
+.armor-card:target { outline: 2px solid var(--gold); }
+.armor-worth { font-size: 14px; margin-bottom: 8px; }
+.armor-pieces, .armor-mini { list-style: none; padding: 0; margin: 4px 0 10px; display: grid; gap: 8px; }
+.armor-pieces li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; }
+.armor-pieces img, .armor-mini img { border-radius: 8px; background: color-mix(in srgb, var(--moss) 55%, #000); }
+.armor-pieces li.own img, .armor-mini li.own img { outline: 2px solid #7fd35a; }
+.armor-check { color: #5fb33a; font-weight: 700; }
+.armor-how { font-size: 13px; color: var(--mute); }
+.armor-how a { color: var(--teal); font-weight: 600; }
+.armor-mini li { display: grid; grid-template-columns: 32px 1fr auto; gap: 8px; align-items: center; font-size: 14px; }
+.armor-mini b { color: #5fb33a; }

@@ -55,6 +55,11 @@ const pages: Page[] = [
     description: both((l) => DICTS[l].cooking.sub),
   },
   {
+    path: '/armor',
+    title: both((l) => DICTS[l].armor.h),
+    description: both((l) => DICTS[l].armor.sub),
+  },
+  {
     path: '/map',
     title: both((l) => DICTS[l].map.h),
     description: both((l) => DICTS[l].map.sub),

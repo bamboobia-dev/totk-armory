@@ -11,6 +11,7 @@ Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese an
 - **Combo Fuse** (`/vi/fuse`): combo vũ khí, mũi tên, khiên.
 - **Cơ chế** (`/vi/mechanics`): độ bền tiêu hao thế nào.
 - **Bản đồ** (`/vi/map`, `/vi/map?t=shrine`): 900 vị trí korok và 152 đền thờ (kèm 120 rễ sáng). Mở `progress.sav` để thấy cái nào còn thiếu; file đọc ngay trong trình duyệt, tiến độ nhớ trong `localStorage`. Ảnh bản đồ nằm ở `public/map/hyrule-surface.webp` (ghép từ map Zelda Dungeon, đã căn toạ độ), icon đền thờ ở `public/map/shrine-icon.png`; cả hai © Nintendo.
+- **Giáp** (`/vi/armor`, `/vi/map?t=armor`): 135 món giáp, 85 rương giáp (mặt đất, đảo trời, Depths) và các cửa hàng / nhiệm vụ cho giáp, kèm set bonus và cách lấy. Món đã có đọc từ cờ `IsGet.Armor_*` trong save. `src/data/armorPieces.ts` và icon `public/armor/` sinh bằng `scripts/gen-armor.py` (từ dữ liệu map Zelda Dungeon và savegame-editors của Marc Robledo); `src/data/armorSets.ts` viết tay.
 - **Chi tiết món** (`/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
 
 Đổi `vi` thành `en` trong URL để xem bản tiếng Anh. Tên món là link tới trang Zelda Wiki tương ứng.
@@ -53,7 +54,7 @@ tests/  # fuse.test.ts, compendium.test.ts
 ## URL, xem trước link, cài app
 
 - URL sạch nhờ `createBrowserRouter`; `vercel.json` trả `index.html` cho các đường dẫn không có file.
-- `scripts/prerender.ts` chạy sau `vite build`: tạo 474 file HTML (mọi trang × 2 ngôn ngữ) có `<title>`, mô tả, Open Graph/Twitter riêng, cộng `sitemap.xml` và `robots.txt`. Đặt `SITE_URL` để đổi tên miền (mặc định `https://totk-armory-bamboobia.vercel.app`).
+- `scripts/prerender.ts` chạy sau `vite build`: tạo 480 file HTML (mọi trang × 2 ngôn ngữ) có `<title>`, mô tả, Open Graph/Twitter riêng, cộng `sitemap.xml` và `robots.txt`. Đặt `SITE_URL` để đổi tên miền (mặc định `https://totk-armory-bamboobia.vercel.app`).
 - PWA (`vite-plugin-pwa`): cài lên màn hình chính, mở offline; dữ liệu và ảnh Hyrule Compendium được cache sau lần xem đầu (ảnh 60 ngày, dữ liệu 30 ngày).
 - Icon app và ảnh `og.png` là hình tự vẽ, không phải hình trong game (ảnh bản đồ và icon đền thờ trong `public/map/` thì là của Nintendo).
 
