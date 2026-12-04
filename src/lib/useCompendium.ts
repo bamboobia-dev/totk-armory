@@ -7,8 +7,10 @@ export type CompendiumState =
   | { status: 'missing' }
   | { status: 'error' }
 
-export function useCompendiumEntry(name: string | undefined): CompendiumState {
+/** Compendium entry for a name; `retry` fetches again after an error. */
+export function useCompendiumEntry(name: string | undefined): CompendiumState & { retry: () => void } {
   const [state, setState] = useState<CompendiumState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!name) {
       setState({ status: 'missing' })
@@ -23,16 +25,18 @@ export function useCompendiumEntry(name: string | undefined): CompendiumState {
     return () => {
       alive = false
     }
-  }, [name])
-  return state
+  }, [name, attempt])
+  return { ...state, retry: () => setAttempt((n) => n + 1) } as CompendiumState & { retry: () => void }
 }
 
 export type MonstersState = { status: 'loading' } | { status: 'ready'; monsters: CompendiumMonster[] } | { status: 'error' }
 
-export function useMonsters(): MonstersState {
+export function useMonsters(): MonstersState & { retry: () => void } {
   const [state, setState] = useState<MonstersState>({ status: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let alive = true
+    setState({ status: 'loading' })
     fetchMonsters().then(
       (monsters) => alive && setState({ status: 'ready', monsters }),
       () => alive && setState({ status: 'error' }),
@@ -40,6 +44,6 @@ export function useMonsters(): MonstersState {
     return () => {
       alive = false
     }
-  }, [])
-  return state
+  }, [attempt])
+  return { ...state, retry: () => setAttempt((n) => n + 1) } as MonstersState & { retry: () => void }
 }

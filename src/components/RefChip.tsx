@@ -51,8 +51,8 @@ export function RefChip({ r }: { r: Ref }) {
         <ItemImage name={r.name} fallback="fuse" />
       </span>
       <span className="rname">
-        {r.name} <span aria-hidden="true">↗</span>
-        {r.note && <small>{r.note}</small>}
+        {r.name}
+        <small>{r.note ? `${r.note} · ` : ''}Wiki ↗</small>
       </span>
     </a>
   )

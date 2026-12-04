@@ -79,11 +79,10 @@ export function MaterialPage() {
           </div>
         </div>
 
-        {hasEntry && (
+        {hasEntry && monsters.status !== 'error' && (
           <div className="card howto">
             <h2>{t.materials.droppedBy}</h2>
             {monsters.status === 'loading' && <p className="note">{t.materials.droppedByLoading}</p>}
-            {monsters.status === 'error' && <p className="note">{t.materials.droppedByError}</p>}
             {monsters.status === 'ready' && drops.length === 0 && <p className="note">{t.materials.droppedByNone}</p>}
             {drops.length > 0 && (
               <ul className="drops">
@@ -106,6 +105,13 @@ export function MaterialPage() {
           </div>
         )}
 
+        {hasEntry && (compendium.status === 'error' || monsters.status === 'error') && (
+          <p className="note offline">
+            {t.item.offline}{' '}
+            <button className="linkbtn" onClick={() => { compendium.retry(); monsters.retry() }}>{t.item.retry}</button>
+          </p>
+        )}
+        {!(hasEntry && compendium.status === 'error') && (
         <div className="card compendium">
           <h2>
             {t.item.compendium}
@@ -113,7 +119,6 @@ export function MaterialPage() {
           </h2>
           {!hasEntry && <p className="note">{t.materials.noEntry}</p>}
           {hasEntry && compendium.status === 'loading' && <p className="note">{t.item.loading}</p>}
-          {hasEntry && compendium.status === 'error' && <p className="note">{t.item.error}</p>}
           {hasEntry && compendium.status === 'missing' && <p className="note">{t.item.missing}</p>}
           {entry && (
             <>
@@ -139,6 +144,7 @@ export function MaterialPage() {
             </>
           )}
         </div>
+        )}
       </div>
     </section>
   )

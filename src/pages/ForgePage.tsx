@@ -13,6 +13,12 @@ import { WikiLink } from '../components/WikiLink'
 
 const DEFAULT_WEAPON = 'lightscale-trident'
 const DEFAULT_MATERIAL = 'silver-lynel-saber-horn'
+/** Quick picks: [weapon slug, material slug, label] */
+const PRESETS: [string, string, string][] = [
+  ['royal-claymore', 'silver-lynel-saber-horn', 'Royal Claymore + Silver Lynel'],
+  ['gerudo-scimitar', 'black-lizalfos-horn', 'Gerudo Scimitar + Black Lizalfos'],
+  ['lightscale-trident', 'silver-lynel-saber-horn', 'Lightscale Trident + Silver Lynel'],
+]
 
 const materialLabel = (t: Dict, m: Material) => (m.i18nKey ? t.forge.mats[m.i18nKey] : m.name)
 
@@ -111,9 +117,9 @@ export function ForgePage() {
               }
             />
             <div className="toggles">
-              <Toggle label={t.forge.wet} enabled={canWet} checked={wet} onChange={(v) => set({ wet: v ? '1' : '0' })} />
-              <Toggle label={t.forge.flurry} enabled={canFlurry} checked={flurry} onChange={(v) => set({ fl: v ? '1' : '0' })} />
-              <Toggle label={t.forge.bone} enabled={canBone} checked={boneArmor} onChange={(v) => set({ bone: v ? '1' : '0' })} />
+              <Toggle label={t.forge.wet} why={t.forge.offWhy.wet} enabled={canWet} checked={wet} onChange={(v) => set({ wet: v ? '1' : '0' })} />
+              <Toggle label={t.forge.flurry} why={t.forge.offWhy.flurry} enabled={canFlurry} checked={flurry} onChange={(v) => set({ fl: v ? '1' : '0' })} />
+              <Toggle label={t.forge.bone} why={t.forge.offWhy.bone} enabled={canBone} checked={boneArmor} onChange={(v) => set({ bone: v ? '1' : '0' })} />
             </div>
           </div>
 
@@ -127,6 +133,12 @@ export function ForgePage() {
                 <div className="n d">{r.totalHits}</div>
                 <div className="l">{t.forge.hits}</div>
               </div>
+            </div>
+            <div className="presets">
+              <span>{t.forge.quick}</span>
+              {PRESETS.map(([w, m, label]) => (
+                <button key={label} onClick={() => set({ w, m })}>{label}</button>
+              ))}
             </div>
             <div className="formula">
               {weapon.attack} {t.forge.fBase}
@@ -160,16 +172,19 @@ function Line({ children }: { children: React.ReactNode }) {
 
 interface ToggleProps {
   label: string
+  /** Shown instead of the checkbox when the bonus can't apply to this pair. */
+  why: string
   enabled: boolean
   checked: boolean
   onChange: (v: boolean) => void
 }
 
-function Toggle({ label, enabled, checked, onChange }: ToggleProps) {
+function Toggle({ label, why, enabled, checked, onChange }: ToggleProps) {
   return (
     <label className={`tg${enabled ? '' : ' off'}`}>
-      <input type="checkbox" disabled={!enabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" disabled={!enabled} checked={enabled && checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
+      {!enabled && <span className="why">{why}</span>}
     </label>
   )
 }
