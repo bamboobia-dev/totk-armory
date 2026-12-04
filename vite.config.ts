@@ -34,6 +34,12 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
           {
+            // Map picture (about 1 MB): fetched when the map page opens, then kept for offline use.
+            urlPattern: ({ url }) => url.pathname.startsWith('/map/') && url.pathname.endsWith('.webp'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'map-images', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
             // Compendium pictures: keep for 60 days once seen.
             urlPattern: ({ url }) => url.hostname === 'api.hyrule-compendium.com' && url.pathname.endsWith('/image'),
             handler: 'CacheFirst',
