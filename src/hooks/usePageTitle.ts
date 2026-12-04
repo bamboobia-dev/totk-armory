@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLang } from '../i18n'
 
-/** Sets the browser tab title: "<page> · TOTK Armory". */
+/** Sets the browser tab title: "<page> · Lookout Landing". */
 export function usePageTitle(page: string | undefined): void {
   const { t } = useLang()
   useEffect(() => {

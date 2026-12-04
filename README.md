@@ -1,4 +1,6 @@
-# TOTK Armory
+# Lookout Landing
+
+Trạm tra cứu TOTK (TOTK companion): vũ khí, Fuse, nguyên liệu, nấu ăn và bản đồ korok / đền thờ đọc từ file save. Trước đây tên là TOTK Armory.
 
 Tra cứu sát thương, độ bền và máy tính Fuse cho *The Legend of Zelda: Tears of the Kingdom*.
 Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese and English.
@@ -53,7 +55,7 @@ tests/  # fuse.test.ts, compendium.test.ts
 - URL sạch nhờ `createBrowserRouter`; `vercel.json` trả `index.html` cho các đường dẫn không có file.
 - `scripts/prerender.ts` chạy sau `vite build`: tạo 474 file HTML (mọi trang × 2 ngôn ngữ) có `<title>`, mô tả, Open Graph/Twitter riêng, cộng `sitemap.xml` và `robots.txt`. Đặt `SITE_URL` để đổi tên miền (mặc định `https://totk-armory-bamboobia.vercel.app`).
 - PWA (`vite-plugin-pwa`): cài lên màn hình chính, mở offline; dữ liệu và ảnh Hyrule Compendium được cache sau lần xem đầu (ảnh 60 ngày, dữ liệu 30 ngày).
-- Icon app và ảnh `og.png` là hình tự vẽ, không phải hình trong game.
+- Icon app và ảnh `og.png` là hình tự vẽ, không phải hình trong game (ảnh bản đồ và icon đền thờ trong `public/map/` thì là của Nintendo).
 
 ## Công thức Fuse
 
@@ -67,7 +69,7 @@ Kiểm chứng: Strong Zonaite Sword (7) + Captain Construct II Horn (15) = 27, 
 
 ## Deploy
 
-Trang chạy trên Vercel: https://totk-armory.vercel.app (tự deploy khi push vào `main`, mỗi pull request có link xem thử).
+Trang chạy trên Vercel: https://lookout-landing.vercel.app (địa chỉ cũ totk-armory.vercel.app vẫn trỏ vào cùng trang) (tự deploy khi push vào `main`, mỗi pull request có link xem thử).
 Workflow `.github/workflows/ci.yml` chạy test và build ở mọi pull request và mỗi lần push vào `main`.
 
 ## Nguồn số liệu

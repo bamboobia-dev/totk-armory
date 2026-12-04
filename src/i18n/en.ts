@@ -1,8 +1,8 @@
 import type { Dict } from './vi'
 
 export const en: Dict = {
-  brand: 'TOTK Armory',
-  title: 'TOTK weapon lookup',
+  brand: 'Lookout Landing',
+  title: 'TOTK companion',
   install: 'Install',
   switchTo: 'VI',
   switchLabel: 'Chuyển sang tiếng Việt',
