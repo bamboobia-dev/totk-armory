@@ -447,3 +447,6 @@ details.hint[open] summary { margin-bottom: 4px; }
 .presets span { width: 100%; font-size: 13px; color: #d9cbb0; }
 .presets button { min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid #5a4a38; background: transparent; color: #f3ead7; font-size: 13px; cursor: pointer; }
 .presets button:hover { border-color: #f0b35a; color: #f0b35a; }
+
+/* Text written into the prerendered HTML for search engines; replaced as soon as the app starts */
+.prerender { max-width: 1180px; margin: 0 auto; padding: 24px max(4vw, 14px); }
