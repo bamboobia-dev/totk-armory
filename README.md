@@ -8,7 +8,7 @@ Lookup tables and a Fuse calculator for *Tears of the Kingdom*, in Vietnamese an
 - **Nguyên liệu** (`/vi/materials`, `/vi/material/molduga-jaw`): 89 nguyên liệu Fuse, Fuse Attack và hạng, quái nào rơi (kèm nơi hay gặp quái đó) lấy từ Hyrule Compendium API.
 - **Combo Fuse** (`/vi/fuse`): combo vũ khí, mũi tên, khiên.
 - **Cơ chế** (`/vi/mechanics`): độ bền tiêu hao thế nào.
-- **Bản đồ** (`/vi/map`, `/vi/map?t=shrine`): 900 vị trí korok và 152 đền thờ (kèm 120 rễ sáng). Mở `progress.sav` để thấy cái nào còn thiếu; file đọc ngay trong trình duyệt, tiến độ nhớ trong `localStorage`. Ảnh bản đồ và icon đền thờ do người chơi tự chọn từ máy, chỉ lưu trong IndexedDB của trình duyệt, không đưa vào repo.
+- **Bản đồ** (`/vi/map`, `/vi/map?t=shrine`): 900 vị trí korok và 152 đền thờ (kèm 120 rễ sáng). Mở `progress.sav` để thấy cái nào còn thiếu; file đọc ngay trong trình duyệt, tiến độ nhớ trong `localStorage`. Ảnh bản đồ nằm ở `public/map/hyrule-surface.webp` (ghép từ map Zelda Dungeon, đã căn toạ độ), icon đền thờ ở `public/map/shrine-icon.png`; cả hai © Nintendo.
 - **Chi tiết món** (`/vi/item/royal-claymore`): chỉ số của app + mô tả, địa điểm, rơi ra từ [Hyrule Compendium API](https://github.com/gadhagod/Hyrule-Compendium-API) (`api.hyrule-compendium.com`, gọi từ trình duyệt, cache trong phiên).
 
 Đổi `vi` thành `en` trong URL để xem bản tiếng Anh. Tên món là link tới trang Zelda Wiki tương ứng.
@@ -35,7 +35,7 @@ src/
 │  ├─ compendium.ts / useCompendium.ts  # client Hyrule Compendium API + hook
 │  ├─ items.ts    # slug URL cho trang chi tiết
 │  ├─ progress.ts # đọc progress.sav (bảng hash murmur3), đếm korok / đền thờ; có test
-│  ├─ localStore.ts # ảnh nền, icon, tiến độ lưu trong trình duyệt
+│  ├─ localStore.ts # tiến độ và đánh dấu tay lưu trong trình duyệt
 │  └─ wiki.ts     # link Zelda Wiki
 ├─ components/    # Layout, Forge, Ledger, Gauge, Icon, WikiLink, DataTable, MechanicsCards
 ├─ pages/         # ArmoryPage, FuseMetaPage, MechanicsPage, NotFoundPage

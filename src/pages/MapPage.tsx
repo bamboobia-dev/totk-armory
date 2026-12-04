@@ -17,15 +17,17 @@ import {
   type Flags,
   type Spot,
 } from '../lib/progress'
-import { deleteBlob, getBlob, putBlob, readJson, writeJson } from '../lib/localStore'
+import { readJson, writeJson } from '../lib/localStore'
 
 type Mode = 'korok' | 'shrine'
 type Filter = 'missing' | 'done' | 'all'
 interface Bounds { x0: number; x1: number; z0: number; z1: number }
 
-// Zelda Dungeon's full surface map (9209×7492), matched against their tiles: 1,427 shared features.
-const ZD_BOUNDS: Bounds = { x0: -5180.9, x1: 4979.7, z0: -3942.8, z1: 4322.7 }
-const FULL_BOUNDS: Bounds = { x0: -6000, x1: 6000, z0: -5000, z1: 5000 }
+// public/map/hyrule-surface.webp: surface map from Zelda Dungeon's interactive map, matched against
+// their tiles (1,427 shared features) to find the game coordinates of its edges.
+const MAP_URL = '/map/hyrule-surface.webp'
+const MAP_BOUNDS: Bounds = { x0: -5180.9, x1: 4979.7, z0: -3942.8, z1: 4322.7 }
+const ICON_URL = '/map/shrine-icon.png'
 const C = { gold: '#f5b83d', ember: '#ff8a5c', blue: '#59c7ff', leaf: '#7fd35a', ground: '#10241a' }
 const K_FLAGS = 'totk-map-flags'
 const K_MARKS = 'totk-map-marks'
@@ -56,10 +58,9 @@ export function MapPage() {
   const [showSurface, setShowSurface] = useState(true)
   const [showSky, setShowSky] = useState(true)
   const [sel, setSel] = useState<Spot | null>(null)
-  const [bg, setBg] = useState<{ img: HTMLCanvasElement; b: Bounds } | null>(null)
-  const [bgMsg, setBgMsg] = useState(m.mapNote)
-  const [opacity, setOpacity] = useState(0.75)
-  const [icon, setIcon] = useState<ImageBitmap | null>(null)
+  const [bg, setBg] = useState<{ img: HTMLImageElement; b: Bounds } | null>(null)
+  const [opacity, setOpacity] = useState(0.85)
+  const [icon, setIcon] = useState<HTMLImageElement | null>(null)
   const [over, setOver] = useState(false)
 
   const isDone = useCallback((s: Spot) => savedDone(s, flags) || marks.has(s.key), [flags, marks])
@@ -288,31 +289,19 @@ export function MapPage() {
     setMarks(next); writeJson(K_MARKS, [...next])
   }
 
-  // ---- map picture and shrine icon, from the player's own files
-  const loadBg = useCallback(async (blob: Blob, remember: boolean) => {
-    try {
-      const src = await createImageBitmap(blob)
-      const b = Math.abs(src.width / src.height - 9209 / 7492) < 0.004 ? ZD_BOUNDS : FULL_BOUNDS
-      const sc = Math.min(1, 4096 / src.width), c = document.createElement('canvas')
-      c.width = Math.round(src.width * sc); c.height = Math.round(src.height * sc)
-      c.getContext('2d')!.drawImage(src, 0, 0, c.width, c.height)
-      src.close()
-      setBg({ img: c, b }); setBgMsg(b === ZD_BOUNDS ? m.mapZd : m.mapFull)
-      if (remember) c.toBlob((j) => j && putBlob('map', j), 'image/jpeg', 0.85)
-    } catch {
-      setBgMsg(m.mapBad)
-    }
-  }, [m])
-  const loadIcon = useCallback(async (blob: Blob, remember: boolean) => {
-    try {
-      setIcon(await createImageBitmap(blob))
-      if (remember) putBlob('icon', blob)
-    } catch { /* not a picture */ }
-  }, [])
+  // ---- map picture and shrine icon, shipped with the site
   useEffect(() => {
-    getBlob('map').then((b) => b && loadBg(b, false))
-    getBlob('icon').then((b) => b && loadIcon(b, false))
-  }, [loadBg, loadIcon])
+    let live = true
+    const load = (src: string, done: (img: HTMLImageElement) => void) => {
+      const img = new Image()
+      img.decoding = 'async'
+      img.onload = () => live && done(img)
+      img.src = src
+    }
+    load(MAP_URL, (img) => setBg({ img, b: MAP_BOUNDS }))
+    load(ICON_URL, setIcon)
+    return () => { live = false }
+  }, [])
 
   const onFile = (fn: (f: File) => void) => (e: ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
@@ -416,6 +405,10 @@ export function MapPage() {
                   <p className="note">{m.shrineNote}</p>
                 </>
               )}
+              <label className="map-row">
+                {m.opacity}
+                <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} />
+              </label>
             </div>
 
             <div className="card map-detail">
@@ -440,23 +433,6 @@ export function MapPage() {
                 ))}
                 {!nearest.length && <li className="note">{m.nearEmpty}</li>}
               </ul>
-            </div>
-
-            <div>
-              <h3>{m.looks}</h3>
-              <div className="map-btns">
-                <label className="map-btn">{m.pickMap}<input type="file" accept="image/*" onChange={onFile((f) => loadBg(f, true))} /></label>
-                {bg && <button className="map-btn" onClick={() => { setBg(null); setBgMsg(m.mapNote); deleteBlob('map') }}>{m.removeMap}</button>}
-                <label className="map-btn">{m.pickIcon}<input type="file" accept="image/png" onChange={onFile((f) => loadIcon(f, true))} /></label>
-                {icon && <button className="map-btn" onClick={() => { setIcon(null); deleteBlob('icon') }}>{m.removeIcon}</button>}
-              </div>
-              {bg && (
-                <label className="map-row">
-                  {m.opacity}
-                  <input type="range" min={0.2} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(+e.target.value)} />
-                </label>
-              )}
-              <p className="note">{bgMsg}</p>
             </div>
 
             <p className="note">{m.credits}</p>
