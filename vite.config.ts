@@ -29,7 +29,7 @@ export default defineConfig({
       workbox: {
         // App shell: every built file, so the app opens with no network.
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
-        globIgnores: ['**/og.png', 'vi/**', 'en/**'],
+        globIgnores: ['**/og.png', 'vi/**', 'en/**', 'armor/**'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/sitemap\.xml$/, /^\/robots\.txt$/],
         runtimeCaching: [
@@ -38,6 +38,12 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.startsWith('/map/') && url.pathname.endsWith('.webp'),
             handler: 'CacheFirst',
             options: { cacheName: 'map-images', expiration: { maxEntries: 4 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+          {
+            // Armor icons (135 small PNGs, ~2 MB together): cached as you see them instead of up front.
+            urlPattern: ({ url }) => url.pathname.startsWith('/armor/') && url.pathname.endsWith('.png'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'armor-icons', expiration: { maxEntries: 200 }, cacheableResponse: { statuses: [0, 200] } },
           },
           {
             // Compendium pictures: keep for 60 days once seen.

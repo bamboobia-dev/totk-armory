@@ -57,6 +57,14 @@ def markers(path):
                 out.append((g['name'], m))
     return out
 
+# Where the nearest label is misleading (the chest is underground or inside a named cave)
+PLACE_FIX = {
+    'Treasure1127': 'Skull Lake Cave',
+    'Treasure1132': 'Royal Hidden Passage',
+    'Treasure1134': 'Royal Hidden Passage',
+    'Treasure1135': 'Royal Hidden Passage',
+    'Treasure1137': 'Ancient Tree Stump',
+}
 LAYERS = {'surface': 's', 'sky': 'k', 'depths': 'd'}
 chests, missing = [], []
 for layer, code in LAYERS.items():
@@ -80,6 +88,7 @@ for layer, code in LAYERS.items():
             dist = math.hypot(px - x, pz - z)
             if dist <= maxd and dist < bd:
                 best, bd = pn, dist
+        best = PLACE_FIX.get(m['id'], best)
         chests.append((m['id'], base, round(x, 1), round(m.get('elv', 0)), round(z, 1), code, best))
 if missing:
     sys.exit(f'no piece for chest names: {missing}')

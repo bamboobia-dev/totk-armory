@@ -37,6 +37,7 @@ export function Layout() {
             <NavLink to={`/${lang}/fuse`}>{t.nav.fuse}</NavLink>
             <NavLink to={`/${lang}/cooking`}>{t.nav.cooking}</NavLink>
             <NavLink to={`/${lang}/map`}>{t.nav.map}</NavLink>
+            <NavLink to={`/${lang}/armor`}>{t.nav.armor}</NavLink>
             <NavLink to={`/${lang}/mechanics`}>{t.nav.mechanics}</NavLink>
           </nav>
           <div className="head-actions">

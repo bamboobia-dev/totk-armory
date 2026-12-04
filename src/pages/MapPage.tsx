@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useLang } from '../i18n'
 import {
   KOROKS,
   NotASaveError,
+  isDoneWith,
+  markKeys,
   SHRINES,
   gameCoords,
   lightrootOpen,
@@ -18,8 +20,9 @@ import {
   type Spot,
 } from '../lib/progress'
 import { readJson, writeJson } from '../lib/localStore'
+import { ARMOR_SPOTS, PIECES, armorTally, pieceOwned, setOf, spotById, type ArmorSpot } from '../lib/armor'
 
-type Mode = 'korok' | 'shrine'
+type Mode = 'korok' | 'shrine' | 'armor'
 type Filter = 'missing' | 'done' | 'all'
 interface Bounds { x0: number; x1: number; z0: number; z1: number }
 
@@ -28,22 +31,24 @@ interface Bounds { x0: number; x1: number; z0: number; z1: number }
 const MAP_URL = '/map/hyrule-surface.webp'
 const MAP_BOUNDS: Bounds = { x0: -5180.9, x1: 4979.7, z0: -3942.8, z1: 4322.7 }
 const ICON_URL = '/map/shrine-icon.png'
-const C = { gold: '#f5b83d', ember: '#ff8a5c', blue: '#59c7ff', leaf: '#7fd35a', ground: '#10241a' }
+const C = { gold: '#f5b83d', ember: '#ff8a5c', blue: '#59c7ff', leaf: '#7fd35a', ground: '#10241a', depths: '#c47bff' }
 const K_FLAGS = 'totk-map-flags'
 const K_MARKS = 'totk-map-marks'
 const K_SAVE = 'totk-map-save'
 
 export function MapPage() {
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const m = t.map
   usePageTitle(t.nav.map)
   const [params, setParams] = useSearchParams()
-  const mode: Mode = params.get('t') === 'shrine' ? 'shrine' : 'korok'
+  const tParam = params.get('t')
+  const mode: Mode = tParam === 'shrine' || tParam === 'armor' ? tParam : 'korok'
   const setMode = (v: Mode) => {
     setSel(null)
     setParams((p) => {
-      if (v === 'shrine') p.set('t', 'shrine')
-      else p.delete('t')
+      if (v === 'korok') p.delete('t')
+      else p.set('t', v)
+      p.delete('p')
       return p
     }, { replace: true })
   }
@@ -51,23 +56,32 @@ export function MapPage() {
   const [flags, setFlags] = useState<Flags>(() => new Map(readJson<[number, number][]>(K_FLAGS, [])))
   const [marks, setMarks] = useState<Set<number>>(() => new Set(readJson<number[]>(K_MARKS, [])))
   const [saveMsg, setSaveMsg] = useState<string>(() => (readJson<string>(K_SAVE, '') ? m.remembered : m.noSave))
-  const [filter, setFilter] = useState<Filter>('missing')
+  // ?p=<armor spot id> (links from the armor page): open on that spot, whatever its status
+  const pending = useRef<ArmorSpot | undefined>(mode === 'armor' ? spotById(params.get('p') ?? '') : undefined)
+  const [filter, setFilter] = useState<Filter>(pending.current ? 'all' : 'missing')
   const [showHidden, setShowHidden] = useState(true)
   const [showCarry, setShowCarry] = useState(true)
   const [minHeight, setMinHeight] = useState(-200)
   const [showSurface, setShowSurface] = useState(true)
   const [showSky, setShowSky] = useState(true)
+  const [showDepths, setShowDepths] = useState(true)
+  const [showChests, setShowChests] = useState(true)
+  const [showPins, setShowPins] = useState(true)
   const [sel, setSel] = useState<Spot | null>(null)
   const [bg, setBg] = useState<{ img: HTMLImageElement; b: Bounds } | null>(null)
   const [opacity, setOpacity] = useState(0.85)
   const [icon, setIcon] = useState<HTMLImageElement | null>(null)
   const [over, setOver] = useState(false)
 
-  const isDone = useCallback((s: Spot) => savedDone(s, flags) || marks.has(s.key), [flags, marks])
+  const isDone = useCallback((s: Spot) => isDoneWith(s, flags, marks), [flags, marks])
   const visible = useCallback(
     (s: Spot) => {
-      if (mode === 'korok') {
-        if (s.type === 'shrine') return false
+      if (mode === 'armor') {
+        if (s.type !== 'armor') return false
+        if (!(s.layer === 'd' ? showDepths : s.layer === 'k' ? showSky : showSurface)) return false
+        if (!(s.chest ? showChests : showPins)) return false
+      } else if (mode === 'korok') {
+        if (s.type !== 'hidden' && s.type !== 'carry') return false
         if (s.type === 'hidden' && !showHidden) return false
         if (s.type === 'carry' && !showCarry) return false
         if (minHeight > -200 && s.elevation < minHeight) return false
@@ -78,11 +92,12 @@ export function MapPage() {
       const d = isDone(s)
       return filter === 'all' || (filter === 'done' ? d : !d)
     },
-    [mode, showHidden, showCarry, minHeight, showSurface, showSky, filter, isDone],
+    [mode, showHidden, showCarry, minHeight, showSurface, showSky, showDepths, showChests, showPins, filter, isDone],
   )
   const colorOf = useCallback(
     (s: Spot) => {
       if (isDone(s)) return C.leaf
+      if (s.type === 'armor') return s.chest ? C.gold : C.blue
       if (s.type === 'carry') return C.ember
       if (s.type === 'shrine') {
         const st = shrineState(s, flags)
@@ -94,9 +109,10 @@ export function MapPage() {
     [flags, isDone],
   )
 
-  const spots = useMemo<Spot[]>(() => [...KOROKS, ...SHRINES], [])
+  const spots = useMemo<Spot[]>(() => [...KOROKS, ...SHRINES, ...ARMOR_SPOTS], [])
   const shown = useMemo(() => spots.filter(visible), [spots, visible])
   const counts = useMemo(() => tally(flags, marks), [flags, marks])
+  const armorCount = useMemo(() => armorTally(flags, marks), [flags, marks])
 
   // ---- canvas: view state lives in a ref so panning doesn't re-render React
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -149,6 +165,17 @@ export function MapPage() {
         ctx.drawImage(icon, l, top, w, h)
         continue
       }
+      if (s.type === 'armor') {
+        if (s.layer !== 's') {
+          ctx.strokeStyle = s.layer === 'd' ? C.depths : '#fff'; ctx.lineWidth = 2
+          ctx.beginPath(); ctx.arc(x, y, r + 5, 0, 7); ctx.stroke(); ctx.beginPath()
+        }
+        const q = r + 1
+        if (s.chest) ctx.rect(x - q, y - q * 0.8, q * 2, q * 1.6)
+        else { ctx.moveTo(x, y - q - 2); ctx.lineTo(x + q + 1, y + q); ctx.lineTo(x - q - 1, y + q); ctx.closePath() }
+        ctx.fill(); ctx.strokeStyle = C.ground; ctx.lineWidth = 1.5; ctx.stroke()
+        continue
+      }
       if (s.type === 'carry') { ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y + r); ctx.lineTo(x - r - 1, y + r); ctx.closePath() }
       else if (s.type === 'shrine') { const q = r + 2; ctx.moveTo(x, y - q); ctx.lineTo(x + q, y); ctx.lineTo(x, y + q); ctx.lineTo(x - q, y); ctx.closePath() }
       else ctx.arc(x, y, r, 0, 7)
@@ -159,7 +186,7 @@ export function MapPage() {
     }
     if (sel) {
       const [x, y] = toScr(sel.x, sel.z)
-      if (sel.type !== 'shrine' && sel.target) {
+      if (sel.type !== 'shrine' && sel.type !== 'armor' && sel.target) {
         const [tx, ty] = toScr(sel.target.x, sel.target.z)
         ctx.setLineDash([6, 5]); ctx.strokeStyle = C.ember; ctx.lineWidth = 2
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([])
@@ -185,7 +212,16 @@ export function MapPage() {
       const b = wrap.getBoundingClientRect(), v = view.current
       v.dpr = window.devicePixelRatio || 1; v.w = b.width; v.h = b.height
       cv.width = v.w * v.dpr; cv.height = v.h * v.dpr
-      if (first) { first = false; fit() } else draw()
+      if (first) {
+        first = false
+        fit()
+        const p = pending.current
+        if (p) {
+          pending.current = undefined
+          Object.assign(v, { cx: p.x, cz: p.z, s: 0.35 })
+          setSel(p); draw()
+        }
+      } else draw()
     })
     ro.observe(wrap)
     return () => ro.disconnect()
@@ -284,8 +320,12 @@ export function MapPage() {
   }
   const toggleMark = (s: Spot) => {
     const next = new Set(marks)
-    if (next.has(s.key)) next.delete(s.key)
-    else next.add(s.key)
+    const keys = markKeys(s)
+    const on = keys.every((k) => next.has(k))
+    for (const k of keys) {
+      if (on) next.delete(k)
+      else next.add(k)
+    }
     setMarks(next); writeJson(K_MARKS, [...next])
   }
 
@@ -310,10 +350,15 @@ export function MapPage() {
   }
   const onDrop = (e: DragEvent) => { e.preventDefault(); setOver(false); openSave(e.dataTransfer.files[0]) }
 
-  const label = (s: Spot) => (s.type === 'shrine' ? s.name : `${s.type === 'hidden' ? m.hiddenName : m.carryName} ${gameCoords(s)}`)
+  const label = (s: Spot) =>
+    s.type === 'armor'
+      ? s.chest ? s.pieces.map((id) => PIECES.get(id)!.name).join(', ') : s.source!.where[lang]
+      : s.type === 'shrine' ? s.name : `${s.type === 'hidden' ? m.hiddenName : m.carryName} ${gameCoords(s)}`
   const legend =
     mode === 'korok'
       ? [[C.gold, m.legend.korokMissing], [C.ember, m.legend.carryMissing], [C.leaf, m.legend.korokDone]]
+      : mode === 'armor'
+      ? [[C.gold, m.legend.chest], [C.blue, m.legend.pin], [C.leaf, m.legend.owned]]
       : [[C.gold, m.legend.Hidden], [C.blue, m.legend.Appear], [C.ember, m.legend.visited], [C.leaf, m.legend.Clear]]
 
   return (
@@ -328,6 +373,7 @@ export function MapPage() {
             <div className="seg" role="group" aria-label={m.kindLabel}>
               <button aria-pressed={mode === 'korok'} onClick={() => setMode('korok')}>{m.kind.korok}</button>
               <button aria-pressed={mode === 'shrine'} onClick={() => setMode('shrine')}>{m.kind.shrine}</button>
+              <button aria-pressed={mode === 'armor'} onClick={() => setMode('armor')}>{m.kind.armor}</button>
             </div>
             <label className="map-open">
               {m.open}
@@ -337,7 +383,12 @@ export function MapPage() {
         </div>
 
         <div className="map-tally">
-          {mode === 'korok' ? (
+          {mode === 'armor' ? (
+            <>
+              <span><b>{armorCount.owned}</b> {m.tally.armor(armorCount.total)}</span>
+              <Link to={`/${lang}/armor`}>{m.armorPage}</Link>
+            </>
+          ) : mode === 'korok' ? (
             <>
               <span><b>{counts.hidden}</b> {m.tally.hidden}</span>
               <span><b>{counts.carry}</b> {m.tally.carry}</span>
@@ -365,7 +416,8 @@ export function MapPage() {
               {legend.map(([c, l]) => (
                 <span key={l}><i style={{ background: c }} />{l}</span>
               ))}
-              {mode === 'shrine' && <span>{m.legend.skyRing}</span>}
+              {mode !== 'korok' && <span>{m.legend.skyRing}</span>}
+              {mode === 'armor' && <span>{m.legend.depthsRing}</span>}
             </div>
             <div className="map-zoom">
               <button onClick={() => zoomAt(1.6)} aria-label={m.zoomIn}>+</button>
@@ -388,7 +440,16 @@ export function MapPage() {
                   <button key={f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{m.status[f]}</button>
                 ))}
               </div>
-              {mode === 'korok' ? (
+              {mode === 'armor' ? (
+                <>
+                  <label className="map-row"><input type="checkbox" checked={showSurface} onChange={(e) => setShowSurface(e.target.checked)} /> {m.layer.s}</label>
+                  <label className="map-row"><input type="checkbox" checked={showSky} onChange={(e) => setShowSky(e.target.checked)} /> {m.layer.k}</label>
+                  <label className="map-row"><input type="checkbox" checked={showDepths} onChange={(e) => setShowDepths(e.target.checked)} /> {m.layer.d}</label>
+                  <label className="map-row"><input type="checkbox" checked={showChests} onChange={(e) => setShowChests(e.target.checked)} /> {m.chests}</label>
+                  <label className="map-row"><input type="checkbox" checked={showPins} onChange={(e) => setShowPins(e.target.checked)} /> {m.pins}</label>
+                  <p className="note">{m.armorNote}</p>
+                </>
+              ) : mode === 'korok' ? (
                 <>
                   <label className="map-row"><input type="checkbox" checked={showHidden} onChange={(e) => setShowHidden(e.target.checked)} /> {m.hidden}</label>
                   <label className="map-row"><input type="checkbox" checked={showCarry} onChange={(e) => setShowCarry(e.target.checked)} /> {m.carry}</label>
@@ -412,9 +473,11 @@ export function MapPage() {
             </div>
 
             <div className="card map-detail">
-              {sel ? <Detail s={sel} flags={flags} done={isDone(sel)} marked={marks.has(sel.key)} label={label(sel)} onToggle={() => toggleMark(sel)} /> : (
+              {sel?.type === 'armor' ? (
+                <ArmorDetail s={sel} flags={flags} marks={marks} done={isDone(sel)} label={label(sel)} onToggle={() => toggleMark(sel)} />
+              ) : sel ? <Detail s={sel} flags={flags} done={isDone(sel)} marked={marks.has(sel.key)} label={label(sel)} onToggle={() => toggleMark(sel)} /> : (
                 <>
-                  <h3>{m.pick(mode === 'shrine')}</h3>
+                  <h3>{mode === 'armor' ? m.pickArmor : m.pick(mode === 'shrine')}</h3>
                   <p className="note">{m.pickHint}</p>
                 </>
               )}
@@ -455,7 +518,7 @@ function Detail({ s, flags, done, marked, label, onToggle }: {
       <dl className="map-dl">
         <dt>{m.coords}</dt><dd>{gameCoords(s)}</dd>
         <dt>{m.height}</dt><dd>{s.elevation}</dd>
-        {s.type !== 'shrine' && s.target && (<><dt>{m.carryTo}</dt><dd>{gameCoords(s.target)}</dd></>)}
+        {s.type !== 'shrine' && s.type !== 'armor' && s.target && (<><dt>{m.carryTo}</dt><dd>{gameCoords(s.target)}</dd></>)}
         {s.type === 'shrine' ? (
           <>
             <dt>{m.statusRow}</dt>
@@ -467,7 +530,7 @@ function Detail({ s, flags, done, marked, label, onToggle }: {
           <>
             <dt>{m.statusRow}</dt>
             <dd>{done ? `${m.got} (${fromSave ? m.bySave : m.byHand})` : m.notGot}</dd>
-            {s.note && (<><dt>{m.kind2}</dt><dd>{s.note}</dd></>)}
+            {s.type !== 'armor' && s.note && (<><dt>{m.kind2}</dt><dd>{s.note}</dd></>)}
           </>
         )}
       </dl>
@@ -476,6 +539,45 @@ function Detail({ s, flags, done, marked, label, onToggle }: {
         <p className="note">{m.fromSave}</p>
       ) : (
         <button className={`map-btn${done ? ' on' : ''}`} onClick={onToggle}>{done ? m.unmark : m.mark(s.type === 'shrine')}</button>
+      )}
+    </>
+  )
+}
+
+function ArmorDetail({ s, flags, marks, done, label, onToggle }: {
+  s: ArmorSpot; flags: Flags; marks: Set<number>; done: boolean; label: string; onToggle: () => void
+}) {
+  const { t, lang } = useLang()
+  const m = t.map
+  const fromSave = savedDone(s, flags)
+  const set = setOf(s.pieces[0])
+  return (
+    <>
+      <h3>{label}</h3>
+      <ul className="armor-mini">
+        {s.pieces.map((id) => {
+          const p = PIECES.get(id)!
+          const own = pieceOwned(id, flags, marks)
+          return (
+            <li key={id} className={own ? 'own' : undefined}>
+              <img src={p.icon} alt="" width={32} height={32} loading="lazy" />
+              <span>{p.name}{s.source?.prices?.[id] ? ` · ${t.armor.price(s.source.prices[id])}` : ''}</span>
+              <b>{own ? '✓' : ''}</b>
+            </li>
+          )
+        })}
+      </ul>
+      <dl className="map-dl">
+        <dt>{m.where}</dt><dd>{m.layer[s.layer]}{s.place ? ` · ${s.place}` : ''}</dd>
+        <dt>{m.coords}</dt><dd>{gameCoords(s)}{s.chest ? ` · ${m.height} ${s.elevation}` : ''}</dd>
+      </dl>
+      {s.source ? <p className="note">{s.source.how[lang]}</p> : set?.note && <p className="note">{set.note[lang]}</p>}
+      {set && <Link className="map-zd" to={`/${lang}/armor#${set.key}`}>{m.armorSetLink}</Link>}
+      <a className="map-zd" href={zeldaDungeonUrl(s)} target="_blank" rel="noopener noreferrer">{m.zd}</a>
+      {fromSave ? (
+        <p className="note">{m.fromSave}</p>
+      ) : (
+        <button className={`map-btn${done ? ' on' : ''}`} onClick={onToggle}>{done ? m.unmark : m.markArmor}</button>
       )}
     </>
   )
