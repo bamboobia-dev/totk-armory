@@ -21,7 +21,7 @@ export function ItemPage() {
       <section className="band">
         <div className="wrap">
           <p>{t.item.notFound}</p>
-          <Link to={`/${lang}`}>{t.item.back}</Link>
+          <Link to={`/${lang}/weapons`}>{t.item.back}</Link>
         </div>
       </section>
     )
@@ -38,7 +38,7 @@ export function ItemPage() {
     <section className="band">
       <div className="wrap item">
         <div className="item-nav">
-          <Link className="back" to={`/${lang}?cat=${item.category}`}>
+          <Link className="back" to={`/${lang}/weapons?cat=${item.category}`}>
             {t.item.back}
           </Link>
           <div className="pn">

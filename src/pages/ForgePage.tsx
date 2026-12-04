@@ -111,9 +111,9 @@ export function ForgePage() {
               }
             />
             <div className="toggles">
-              <Toggle label={t.forge.wet} enabled={canWet} checked={wet} onChange={(v) => set({ wet: v ? '1' : '0' })} />
-              <Toggle label={t.forge.flurry} enabled={canFlurry} checked={flurry} onChange={(v) => set({ fl: v ? '1' : '0' })} />
-              <Toggle label={t.forge.bone} enabled={canBone} checked={boneArmor} onChange={(v) => set({ bone: v ? '1' : '0' })} />
+              <Toggle label={t.forge.wet} why={t.forge.offWhy.wet} enabled={canWet} checked={wet} onChange={(v) => set({ wet: v ? '1' : '0' })} />
+              <Toggle label={t.forge.flurry} why={t.forge.offWhy.flurry} enabled={canFlurry} checked={flurry} onChange={(v) => set({ fl: v ? '1' : '0' })} />
+              <Toggle label={t.forge.bone} why={t.forge.offWhy.bone} enabled={canBone} checked={boneArmor} onChange={(v) => set({ bone: v ? '1' : '0' })} />
             </div>
           </div>
 
@@ -160,16 +160,19 @@ function Line({ children }: { children: React.ReactNode }) {
 
 interface ToggleProps {
   label: string
+  /** Shown instead of the checkbox when the bonus can't apply to this pair. */
+  why: string
   enabled: boolean
   checked: boolean
   onChange: (v: boolean) => void
 }
 
-function Toggle({ label, enabled, checked, onChange }: ToggleProps) {
+function Toggle({ label, why, enabled, checked, onChange }: ToggleProps) {
   return (
     <label className={`tg${enabled ? '' : ' off'}`}>
-      <input type="checkbox" disabled={!enabled} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" disabled={!enabled} checked={enabled && checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
+      {!enabled && <span className="why">{why}</span>}
     </label>
   )
 }
