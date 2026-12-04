@@ -11,9 +11,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png'],
       manifest: {
-        name: 'TOTK Armory',
-        short_name: 'TOTK Armory',
-        description: 'Tra cứu vũ khí, độ bền và tính Fuse cho Zelda: Tears of the Kingdom',
+        name: 'Lookout Landing',
+        short_name: 'Lookout',
+        description: 'Trạm tra cứu TOTK: vũ khí, Fuse, nguyên liệu, nấu ăn và bản đồ korok, đền thờ cho Zelda: Tears of the Kingdom',
         lang: 'vi',
         start_url: '/',
         scope: '/',

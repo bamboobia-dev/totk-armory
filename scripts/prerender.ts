@@ -12,7 +12,7 @@ import { ITEMS } from '../src/lib/items'
 import { MATERIAL_ITEMS, hasCompendiumEntry } from '../src/lib/materials'
 import { imageUrl } from '../src/lib/compendium'
 
-const SITE = (process.env.SITE_URL ?? 'https://totk-armory-bamboobia.vercel.app').replace(/\/$/, '')
+const SITE = (process.env.SITE_URL ?? 'https://lookout-landing.vercel.app').replace(/\/$/, '')
 const DIST = 'dist'
 const shell = readFileSync(join(DIST, 'index.html'), 'utf8')
 

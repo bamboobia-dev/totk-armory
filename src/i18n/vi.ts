@@ -1,8 +1,8 @@
 // Vietnamese copy. Written for players: in-game terms (Fuse, Flurry Rush, Pristine, Decayed…)
 // stay in English because the game has no Vietnamese release; Vietnamese explains them.
 export const vi = {
-  brand: 'TOTK Armory',
-  title: 'Tra cứu vũ khí TOTK',
+  brand: 'Lookout Landing',
+  title: 'Trạm tra cứu TOTK',
   install: 'Cài app',
   switchTo: 'EN',
   switchLabel: 'Switch to English',
