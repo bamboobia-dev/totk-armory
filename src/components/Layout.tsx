@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { rememberLang, useLang } from '../i18n'
 import { useInstallPrompt } from '../hooks/useInstallPrompt'
+import { SaveProvider } from '../lib/save'
 
 /** Compact header: brand + language switch, and one scrollable row of page tabs. */
 export function Layout() {
@@ -22,7 +23,7 @@ export function Layout() {
   }
 
   return (
-    <>
+    <SaveProvider>
       <header className="topbar">
         <div className="bar-inner">
           <NavLink to={`/${lang}`} end className="brand">
@@ -55,6 +56,6 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
-    </>
+    </SaveProvider>
   )
 }

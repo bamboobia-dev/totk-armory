@@ -10,8 +10,6 @@ import {
   SHRINES,
   gameCoords,
   lightrootOpen,
-  parseSave,
-  pickFlags,
   savedDone,
   shrineState,
   tally,
@@ -19,7 +17,7 @@ import {
   type Flags,
   type Spot,
 } from '../lib/progress'
-import { readJson, writeJson } from '../lib/localStore'
+import { useSave } from '../lib/save'
 import { ARMOR_SPOTS, PIECES, armorTally, pieceOwned, setOf, spotById, type ArmorSpot } from '../lib/armor'
 
 type Mode = 'korok' | 'shrine' | 'armor'
@@ -32,9 +30,6 @@ const MAP_URL = '/map/hyrule-surface.webp'
 const MAP_BOUNDS: Bounds = { x0: -5180.9, x1: 4979.7, z0: -3942.8, z1: 4322.7 }
 const ICON_URL = '/map/shrine-icon.png'
 const C = { gold: '#f5b83d', ember: '#ff8a5c', blue: '#59c7ff', leaf: '#7fd35a', ground: '#10241a', depths: '#c47bff' }
-const K_FLAGS = 'totk-map-flags'
-const K_MARKS = 'totk-map-marks'
-const K_SAVE = 'totk-map-save'
 
 export function MapPage() {
   const { t, lang } = useLang()
@@ -53,9 +48,10 @@ export function MapPage() {
     }, { replace: true })
   }
 
-  const [flags, setFlags] = useState<Flags>(() => new Map(readJson<[number, number][]>(K_FLAGS, [])))
-  const [marks, setMarks] = useState<Set<number>>(() => new Set(readJson<number[]>(K_MARKS, [])))
-  const [saveMsg, setSaveMsg] = useState<string>(() => (readJson<string>(K_SAVE, '') ? m.remembered : m.noSave))
+  const save = useSave()
+  const { flags, marks } = save
+  const [saveMsg, setSaveMsg] = useState<string>(() => (save.saveName ? m.remembered : m.noSave))
+  useEffect(() => { if (!save.saveName) setSaveMsg(m.noSave) }, [save.saveName, m.noSave])
   // ?p=<armor spot id> (links from the armor page): open on that spot, whatever its status
   const pending = useRef<ArmorSpot | undefined>(mode === 'armor' ? spotById(params.get('p') ?? '') : undefined)
   const [filter, setFilter] = useState<Filter>(pending.current ? 'all' : 'missing')
@@ -307,27 +303,14 @@ export function MapPage() {
   const openSave = async (f: File | undefined) => {
     if (!f) return
     try {
-      const all = parseSave(await f.arrayBuffer())
-      const picked = pickFlags(all)
-      setFlags(new Map(picked)); writeJson(K_FLAGS, picked); writeJson(K_SAVE, f.name)
-      setSaveMsg(m.read(f.name, all.size))
+      const n = await save.open(f)
+      setSaveMsg(m.read(f.name, n))
     } catch (e) {
       setSaveMsg(e instanceof NotASaveError ? m.notSave(f.name) : String(e))
     }
   }
-  const forget = () => {
-    setFlags(new Map()); writeJson(K_FLAGS, []); writeJson(K_SAVE, ''); setSaveMsg(m.noSave)
-  }
-  const toggleMark = (s: Spot) => {
-    const next = new Set(marks)
-    const keys = markKeys(s)
-    const on = keys.every((k) => next.has(k))
-    for (const k of keys) {
-      if (on) next.delete(k)
-      else next.add(k)
-    }
-    setMarks(next); writeJson(K_MARKS, [...next])
-  }
+  const forget = () => { save.forget(); setSaveMsg(m.noSave) }
+  const toggleMark = (s: Spot) => save.toggle(markKeys(s))
 
   // ---- map picture and shrine icon, shipped with the site
   useEffect(() => {
