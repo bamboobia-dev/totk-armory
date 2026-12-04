@@ -162,7 +162,10 @@ export const ARMOR_SETS: ArmorSet[] = [
     effect: l('Tăng sát thương', 'Attack Up'),
     bonus: l('Đòn xoay vũ khí tốn ít thể lực', 'Charge Atk. Stamina Up'),
     worth: l('Giống Barbarian (Attack Up cấp 3) nhưng phòng thủ cao hơn khi nâng cấp.', 'Same as Barbarian (level 3 Attack Up) with higher defense once upgraded.'),
-    note: l('Nhiệm vụ "Misko\'s Treasure: The Fierce Deity": manh mối ở Kakariko dẫn tới ba rương.', 'Side quest "Misko\'s Treasure: The Fierce Deity": the clue sends you to three chests.'),
+    note: l(
+      'Nhiệm vụ "Misko\'s Treasure: The Fierce Deity" bắt đầu ở Misko\'s Cave of Chests, bờ tây hồ Cephla (Eldin, toạ độ 2606, 1305). Mask: hang dưới Skull Lake. Armor: chui qua lỗ nhỏ trên đỉnh tàn tích Akkala Citadel để vào Summit Cave. Boots: Ancient Tree Stump, phía bắc Mount Daphnes. Đủ ba món thì được chỉ tới Fierce Deity Sword.',
+      'Side quest "Misko\'s Treasure: The Fierce Deity" starts at Misko\'s Cave of Chests on the west shore of Cephla Lake (Eldin, 2606, 1305). Mask: the cave under Skull Lake. Armor: squeeze through the small hole on top of the Akkala Citadel Ruins into the Summit Cave. Boots: Ancient Tree Stump, north of Mount Daphnes. With all three you\'re led to the Fierce Deity Sword.',
+    ),
   },
   {
     key: 'depths',
