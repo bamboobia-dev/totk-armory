@@ -147,7 +147,6 @@ export const ARMOR_PIECES: ArmorPieceRow[] = [
   ["Armor_1300_Head", "Yiga Mask", "head", 1597101849],
   ["Armor_1300_Upper", "Yiga Armor", "body", 1958554087],
   ["Armor_1300_Lower", "Yiga Tights", "legs", 786687402],
-  ["Armor_1150_Upper", "*Tunic of memories (unobtainable)", "body", 1399919355],
 ]
 
 export const ARMOR_CHESTS: ArmorChestRow[] = [

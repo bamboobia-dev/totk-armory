@@ -1,5 +1,6 @@
 import { KOROK_ROWS } from '../data/koroks'
 import { SHRINE_ROWS } from '../data/shrines'
+import { PIECES, pieceFlags, type ArmorSpot } from './armor'
 
 /**
  * Reading a Tears of the Kingdom progress.sav.
@@ -39,7 +40,8 @@ export function parseSave(buf: ArrayBuffer): Flags {
   return flags
 }
 
-export type Spot = KorokSpot | ShrineSpot
+export type Spot = KorokSpot | ShrineSpot | ArmorSpot
+export type { ArmorSpot }
 
 interface SpotBase {
   /** Save flag that marks the spot as done or visited; also its key for hand marks. */
@@ -88,8 +90,16 @@ export const SHRINES: ShrineSpot[] = SHRINE_ROWS.map(([id, name, x, elevation, z
   lightroot: lr && lrFound && lrState ? { name: lr, found: lrFound, state: lrState } : undefined,
 }))
 
+/** Hand-mark keys of a spot: armor pins mark each piece they give, so the armor page sees them too. */
+export const markKeys = (s: Spot): number[] => (s.type === 'armor' ? pieceFlags(s) : [s.key])
+
+/** Done from the save, or marked by hand. */
+export const isDoneWith = (s: Spot, flags: Flags, marks: Set<number>) =>
+  savedDone(s, flags) || markKeys(s).every((k) => marks.has(k))
+
 /** What the save says about a spot, ignoring hand marks. */
 export function savedDone(s: Spot, flags: Flags): boolean {
+  if (s.type === 'armor') return pieceFlags(s).every((f) => flags.get(f) === 1)
   if (s.type === 'shrine') return flags.get(s.stateFlag) === STATE.Clear
   return flags.get(s.key) === (s.type === 'hidden' ? 1 : STATE.Clear)
 }
@@ -111,7 +121,7 @@ export interface Tally {
 }
 
 export function tally(flags: Flags, marked: Set<number>): Tally {
-  const done = (s: Spot) => savedDone(s, flags) || marked.has(s.key)
+  const done = (s: Spot) => isDoneWith(s, flags, marked)
   const hidden = KOROKS.filter((k) => k.type === 'hidden' && done(k)).length
   const carry = KOROKS.filter((k) => k.type === 'carry' && done(k)).length
   return {
@@ -137,12 +147,13 @@ export function pickFlags(flags: Flags): [number, number][] {
     keep(s.stateFlag)
     if (s.lightroot) keep(s.lightroot.state)
   }
+  for (const p of PIECES.values()) keep(p.flag)
   return out
 }
 
 /** Link to the same spot on Zelda Dungeon's interactive map (x = north–south, y = east–west). */
 export function zeldaDungeonUrl(s: Spot): string {
-  const sky = s.type === 'shrine' && s.sky ? '&l=Sky' : ''
+  const sky = (s.type === 'shrine' && s.sky) || (s.type === 'armor' && s.layer === 'k') ? '&l=Sky' : s.type === 'armor' && s.layer === 'd' ? '&l=Depths' : ''
   return `https://www.zeldadungeon.net/tears-of-the-kingdom-interactive-map/?z=5&x=${Math.round(-s.z)}&y=${Math.round(s.x)}${sky}`
 }
 

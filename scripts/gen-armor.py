@@ -36,7 +36,7 @@ for line in avail.splitlines():
     base = ids[0]
     name = locale.get(base, '').replace("\\'", "'")
     name = NAME_FIX.get(name, name)
-    if not name or base not in hashes:
+    if not name or name.startswith('*') or base not in hashes:
         print('skip', base, name, file=sys.stderr)
         continue
     pieces.append((base, name, SLOT[base.rsplit('_', 1)[1]], hashes[base]))
