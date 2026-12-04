@@ -63,7 +63,7 @@ export function ItemTable({ items, lang, t, version, sort, dir, showCategory, sh
                 {item.name}
               </Link>
               <WikiLink name={item.name} className="wk-ext">
-                ↗
+                Wiki ↗
               </WikiLink>
               <div className="meta-line">
                 {showCategory && <span className="chip">{t.groups[item.category]}</span>}

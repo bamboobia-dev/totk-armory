@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calculateFuse } from '../src/lib/fuse'
+import { bestFuses, calculateFuse } from '../src/lib/fuse'
 import { MELEE_WEAPONS } from '../src/data/weapons'
 import { MATERIALS } from '../src/data/materials'
 
@@ -68,5 +68,20 @@ describe('calculateFuse', () => {
   it('counts total hits as base durability + 25 bonus', () => {
     const r = calculateFuse(weapon('Bokoblin Arm'), material('Ruby'))
     expect(r.totalHits).toBe(30)
+  })
+})
+
+describe('bestFuses', () => {
+  const find = (name: string) => MELEE_WEAPONS.find((w) => w.name === name)!
+  it('puts the Silver Lynel Saber Horn first on a plain weapon', () => {
+    const best = bestFuses(find("Biggoron's Sword"), MATERIALS, 3)
+    expect(best[0].material.name).toBe('Silver Lynel Saber Horn')
+    expect(best[0].attack).toBe(36 + 55)
+    expect(best).toHaveLength(3)
+    expect(best[0].attack).toBeGreaterThanOrEqual(best[1].attack)
+  })
+  it('counts Strong Fusion (Gerudo) twice', () => {
+    const best = bestFuses(find('Gerudo Scimitar'), MATERIALS, 1)
+    expect(best[0].attack).toBe(17 + 55 * 2)
   })
 })

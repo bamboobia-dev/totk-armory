@@ -10,8 +10,6 @@ import {
   SHRINES,
   gameCoords,
   lightrootOpen,
-  parseSave,
-  pickFlags,
   savedDone,
   shrineState,
   tally,
@@ -19,7 +17,7 @@ import {
   type Flags,
   type Spot,
 } from '../lib/progress'
-import { readJson, writeJson } from '../lib/localStore'
+import { useSave } from '../lib/save'
 import { ARMOR_SPOTS, PIECES, armorTally, pieceOwned, setOf, spotById, type ArmorSpot } from '../lib/armor'
 
 type Mode = 'korok' | 'shrine' | 'armor'
@@ -32,9 +30,6 @@ const MAP_URL = '/map/hyrule-surface.webp'
 const MAP_BOUNDS: Bounds = { x0: -5180.9, x1: 4979.7, z0: -3942.8, z1: 4322.7 }
 const ICON_URL = '/map/shrine-icon.png'
 const C = { gold: '#f5b83d', ember: '#ff8a5c', blue: '#59c7ff', leaf: '#7fd35a', ground: '#10241a', depths: '#c47bff' }
-const K_FLAGS = 'totk-map-flags'
-const K_MARKS = 'totk-map-marks'
-const K_SAVE = 'totk-map-save'
 
 export function MapPage() {
   const { t, lang } = useLang()
@@ -53,9 +48,10 @@ export function MapPage() {
     }, { replace: true })
   }
 
-  const [flags, setFlags] = useState<Flags>(() => new Map(readJson<[number, number][]>(K_FLAGS, [])))
-  const [marks, setMarks] = useState<Set<number>>(() => new Set(readJson<number[]>(K_MARKS, [])))
-  const [saveMsg, setSaveMsg] = useState<string>(() => (readJson<string>(K_SAVE, '') ? m.remembered : m.noSave))
+  const save = useSave()
+  const { flags, marks } = save
+  const [saveMsg, setSaveMsg] = useState<string>(() => (save.saveName ? m.remembered : m.noSave))
+  useEffect(() => { if (!save.saveName) setSaveMsg(m.noSave) }, [save.saveName, m.noSave])
   // ?p=<armor spot id> (links from the armor page): open on that spot, whatever its status
   const pending = useRef<ArmorSpot | undefined>(mode === 'armor' ? spotById(params.get('p') ?? '') : undefined)
   const [filter, setFilter] = useState<Filter>(pending.current ? 'all' : 'missing')
@@ -143,13 +139,15 @@ export function MapPage() {
     ctx.lineWidth = 1
     ctx.fillStyle = '#8fae98'
     ctx.font = '12px system-ui, sans-serif'
+    // Label every grid line when there is room, every other one when zoomed far out (phones)
+    const every = 1000 * v.s < 48 ? 2000 : 1000
     for (let g = -6000; g <= 6000; g += 1000) {
       const [x] = toScr(g, 0)
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, v.h); ctx.stroke()
-      if (x > 20 && x < v.w - 40) ctx.fillText(String(g), x + 3, 14)
+      if (g % every === 0 && x > 20 && x < v.w - 40) ctx.fillText(String(g), x + 3, 14)
       const [, y] = toScr(0, g)
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(v.w, y); ctx.stroke()
-      if (y > 24 && y < v.h - 8) ctx.fillText(String(-g), 4, y - 3)
+      if (g % every === 0 && y > 24 && y < v.h - 8) ctx.fillText(String(-g), 4, y - 3)
     }
     const r = Math.max(3, Math.min(7, v.s * 40))
     for (const s of shown) {
@@ -307,27 +305,14 @@ export function MapPage() {
   const openSave = async (f: File | undefined) => {
     if (!f) return
     try {
-      const all = parseSave(await f.arrayBuffer())
-      const picked = pickFlags(all)
-      setFlags(new Map(picked)); writeJson(K_FLAGS, picked); writeJson(K_SAVE, f.name)
-      setSaveMsg(m.read(f.name, all.size))
+      const n = await save.open(f)
+      setSaveMsg(m.read(f.name, n))
     } catch (e) {
       setSaveMsg(e instanceof NotASaveError ? m.notSave(f.name) : String(e))
     }
   }
-  const forget = () => {
-    setFlags(new Map()); writeJson(K_FLAGS, []); writeJson(K_SAVE, ''); setSaveMsg(m.noSave)
-  }
-  const toggleMark = (s: Spot) => {
-    const next = new Set(marks)
-    const keys = markKeys(s)
-    const on = keys.every((k) => next.has(k))
-    for (const k of keys) {
-      if (on) next.delete(k)
-      else next.add(k)
-    }
-    setMarks(next); writeJson(K_MARKS, [...next])
-  }
+  const forget = () => { save.forget(); setSaveMsg(m.noSave) }
+  const toggleMark = (s: Spot) => save.toggle(markKeys(s))
 
   // ---- map picture and shrine icon, shipped with the site
   useEffect(() => {
@@ -366,7 +351,7 @@ export function MapPage() {
       <div className="wrap">
         <div className="map-head">
           <div>
-            <h2>{m.h}</h2>
+            <h1>{m.h}</h1>
             <p className="sub-ink">{m.sub}</p>
           </div>
           <div className="map-actions">

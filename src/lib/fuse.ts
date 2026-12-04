@@ -80,3 +80,15 @@ export function calculateFuse(weapon: MeleeWeapon, material: Material, opts: Fus
     totalHits: weapon.durability + bonus,
   }
 }
+
+/**
+ * The strongest materials to fuse onto a weapon, by displayed attack with no situational bonus
+ * (not wet, no Flurry Rush, no bone armor). Skips materials that only fuse on the spot or break after one hit.
+ */
+export function bestFuses(weapon: MeleeWeapon, materials: Material[], n = 4): { material: Material; attack: number }[] {
+  return materials
+    .filter((m) => !m.fuseOnSpotOnly && !m.breaksAfterOneHit)
+    .map((material) => ({ material, attack: calculateFuse(weapon, material).attack }))
+    .sort((a, b) => b.attack - a.attack || a.material.name.localeCompare(b.material.name))
+    .slice(0, n)
+}

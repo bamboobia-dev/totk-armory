@@ -18,8 +18,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        background_color: '#1f4d3f',
-        theme_color: '#1f4d3f',
+        background_color: '#f3ead7',
+        theme_color: '#2a2118',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -66,9 +66,10 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: ({ url }) => url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com',
-            handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'fonts', cacheableResponse: { statuses: [0, 200] } },
+            // Self-hosted font files: only the subsets a page needs get fetched, then kept.
+            urlPattern: ({ url }) => url.pathname.endsWith('.woff2'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'fonts', expiration: { maxEntries: 40 }, cacheableResponse: { statuses: [0, 200] } },
           },
         ],
       },

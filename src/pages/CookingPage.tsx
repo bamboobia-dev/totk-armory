@@ -11,7 +11,7 @@ export function CookingPage() {
   return (
     <section className="band">
       <div className="wrap">
-        <h2>{t.cooking.h}</h2>
+        <h1>{t.cooking.h}</h1>
         <p>{t.cooking.sub}</p>
 
         <nav className="cook-jump" aria-label={t.cooking.h}>

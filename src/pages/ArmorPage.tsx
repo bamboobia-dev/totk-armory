@@ -4,11 +4,7 @@ import { usePageTitle } from '../hooks/usePageTitle'
 import { useLang } from '../i18n'
 import { ARMOR_SETS, type ArmorSet } from '../data/armorSets'
 import { PIECES, armorTally, pieceOwned, setName, sourcesFor, spotsFor } from '../lib/armor'
-import { readJson } from '../lib/localStore'
-
-// Same storage as the map page, so a save opened there ticks pieces off here.
-const K_FLAGS = 'totk-map-flags'
-const K_MARKS = 'totk-map-marks'
+import { useSave } from '../lib/save'
 
 type Show = 'all' | 'worth'
 
@@ -18,8 +14,7 @@ export function ArmorPage() {
   const a = t.armor
   usePageTitle(t.nav.armor)
   const { hash } = useLocation()
-  const flags = useMemo(() => new Map(readJson<[number, number][]>(K_FLAGS, [])), [])
-  const marks = useMemo(() => new Set(readJson<number[]>(K_MARKS, [])), [])
+  const { flags, marks } = useSave()
   const hasSave = flags.size > 0
   const count = armorTally(flags, marks)
   const [q, setQ] = useState('')
@@ -36,7 +31,7 @@ export function ArmorPage() {
       return [setName(s, lang), ...s.pieces.map((id) => PIECES.get(id)!.name)].some((n) => n.toLowerCase().includes(needle))
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, show, missingOnly, lang])
+  }, [q, show, missingOnly, lang, flags, marks])
 
   // Open on #set-key (links from the map)
   useEffect(() => {
@@ -71,6 +66,13 @@ export function ArmorPage() {
               <button key={v} aria-pressed={show === v} onClick={() => setShow(v)}>{a.show[v]}</button>
             ))}
           </div>
+          <label className="sel">
+            <span>{a.jump}</span>
+            <select value="" onChange={(e) => { if (e.target.value) document.getElementById(e.target.value)?.scrollIntoView({ block: 'start' }) }}>
+              <option value="">{a.jumpPh}</option>
+              {ARMOR_SETS.map((s) => <option key={s.key} value={s.key}>{setName(s, lang)}</option>)}
+            </select>
+          </label>
           {hasSave && (
             <label className="map-row"><input type="checkbox" checked={missingOnly} onChange={(e) => setMissingOnly(e.target.checked)} /> {a.missingOnly}</label>
           )}

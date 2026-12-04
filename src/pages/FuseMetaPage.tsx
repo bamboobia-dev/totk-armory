@@ -30,6 +30,10 @@ export function FuseMetaPage() {
   return (
     <section className="band">
       <div className="wrap">
+        <div className="page-head">
+          <h1>{t.nav.fuse}</h1>
+          <p className="sub-ink">{t.meta.intro}</p>
+        </div>
         <h2>{t.meta.comboH}</h2>
         <div className="combo-grid">
           {meta.combos.map(([stage, base, material, result, why], i) => {
